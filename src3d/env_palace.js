@@ -6,9 +6,12 @@ window.ENV3D = window.ENV3D || {};
   const PA = NEON_CORNER.PALACE, LL = 12.2, mod = (a, n) => ((a % n) + n) % n, N = Math.round((PA.L + PA.island) / 12);
   const K = { stone: '#7a6a8c', stoneD: '#4a3a5c', spiral: '#c050ff', spiral2: '#ffffff', spiral3: '#ff4ad8', red: '#ff3a10', cyan: '#35e6ff', rock: '#2a1840', rock2: '#3a2258', palm: '#1b0f2a', gold: '#ffd27a', dome: '#6a3ad0', wall: '#e8a860', glow: '#ff9a30' };
   const hr = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+  // THE USER'S MATERIAL AS IS: the spiral platform's picture laid flat on each disc, the picture of the run as a huge backdrop at the end (the palace, the rocks, the sky), the blueprint as a panel by the start pad
+  const texMat = (src, opts) => { const m = new THREE.MeshBasicMaterial(Object.assign({ color: 0x8890c0, side: THREE.DoubleSide, fog: false }, opts || {})); if (src) new THREE.TextureLoader().load(src, t => { t.colorSpace = THREE.SRGBColorSpace; m.map = t; m.color.set(0xffffff); m.needsUpdate = true; }); return m; };
+  let mDisc = null, mPic = null, mBp = null; const discMat = () => mDisc || (mDisc = texMat(window.PALACE_DISC, { transparent: true, alphaTest: 0.04 })), picMat = () => mPic || (mPic = texMat(window.PALACE_PIC)), bpMat = () => mBp || (mBp = texMat(window.PALACE_BP));
   const disc = () => { const R = PA.D / 2, p = [Kit.cyl(R, R + 0.15, PA.H, 0, 0, 0, K.stone, { seg: 28 }), Kit.cyl(R + 0.2, R + 0.2, 0.12, 0, PA.H - 0.1, 0, K.stoneD, { seg: 28 })];
     [[R - 0.25, K.spiral], [R * 0.72, K.spiral2], [R * 0.5, K.spiral3], [R * 0.3, K.spiral2], [R * 0.14, K.spiral]].forEach(([r, c], q) => { p.push(Kit.cyl(r, r, 0.05, 0, PA.H + 0.005 * q, 0, c, { seg: 28, glow: true }), Kit.cyl(r - 0.18, r - 0.18, 0.06, 0, PA.H + 0.005 * q + 0.01, 0, q % 2 ? '#3a0a5c' : '#2a0848', { seg: 28 })); });
-    return Kit.merge(p); };                                                                                                  // (a stone disc, concentric glowing rings on top: the spiral laid flat)
+    const ar = window.PALACE_DISC_AR || 1.73, w = PA.D * 1.15; return { merged: Kit.merge(p.slice(0, 2)), sprite: new THREE.PlaneGeometry(w, w / ar).rotateX(-Math.PI / 2).translate(0, PA.H + 0.03, 0), material: discMat }; };      // (a stone disc with the user's spiral picture laid flat on it)
   const border = () => { const p = [], hw = PA.W / 2; for (const s of [-1, 1]) p.push(Kit.box(1.4, 1.2, LL + 0.05, s * hw, 0, 0, K.rock2), Kit.box(0.5, 0.18, LL + 0.05, s * (hw - 0.45), 1.2, 0, K.red, { glow: true }), Kit.box(0.4, 0.16, LL + 0.05, s * (hw - 0.4), 0.7, 0, K.cyan, { glow: true }));
     return Kit.merge(p); };
   const isle = (k) => () => { const p = [], s = k % 2 ? 1 : -1; p.push(Kit.cyl(14 + hr(k, 1) * 8, 7, 18 + hr(k, 2) * 14, 0, -20, 0, K.rock, { seg: 8 }), Kit.cyl(16 + hr(k, 3) * 6, 14, 1.2, 0, -2, 0, K.rock2, { seg: 8 }), Kit.cyl(5, 1, 28, 0, -30, 0, '#6a1aff', { seg: 6, glow: true }));
@@ -21,8 +24,11 @@ window.ENV3D = window.ENV3D || {};
     for (const s of [-1, 1]) for (const [x, h] of [[16, 28], [26, 22], [38, 17]]) { p.push(Kit.cyl(1.6, 2.0, h, s * x, -0.6, -6, K.wall, { seg: 10 }), Kit.cone(2.4, 5, s * x, h - 0.6, -6, K.dome, { seg: 10 }), Kit.ico(0.7, s * x, h + 5.4, -6, K.gold, { glow: true })); for (const y of [6, 12]) p.push(Kit.box(0.8, 1.6, 0.4, s * x, y, -4.2, K.glow, { glow: true })); }
     for (let q = 0; q < 9; q++) p.push(Kit.box(1.2, 4, 0.4, -24 + q * 6, 6, 3.2, q % 2 ? K.glow : K.gold, { glow: true }));
     return Kit.merge(p); };
+  const back = () => { const W = PA.back.w, H = W * 9 / 16; return { merged: Kit.merge([Kit.box(0.2, 0.2, 0.2, 0, -90, 0, K.rock)]), sprite: new THREE.PlaneGeometry(W, H).translate(0, PA.back.y + H / 2, 0), material: picMat }; };
+  const blue = () => { const W = PA.blueprint.w, H = W * 2 / 3; return { merged: Kit.merge([Kit.box(0.4, 6, 0.4, -W / 2 + 1, 0, 0, K.stoneD), Kit.box(0.4, 6, 0.4, W / 2 - 1, 0, 0, K.stoneD)]), sprite: new THREE.PlaneGeometry(W, H).translate(0, 5 + H / 2, 0), material: bpMat }; };
+  const island = () => Kit.merge([Kit.cyl(32, 30, 1.4, 0, 0.1, 0, K.stone, { seg: 14 }), Kit.cyl(32.4, 32.4, 0.14, 0, 1.4, 0, K.stoneD, { seg: 14 }), Kit.cyl(30, 12, 26, 0, -26, 0, K.rock, { seg: 10 }), Kit.cyl(5, 1, 30, 8, -56, 0, '#6a1aff', { seg: 6, glow: true })]);
   const pad = () => Kit.merge([Kit.box(18, PA.H, LL, 0, 0, 0, K.stone), Kit.box(18.4, 0.14, LL, 0, PA.H - 0.1, 0, K.stoneD), Kit.box(0.3, 0.1, LL, -8.7, PA.H, 0, K.cyan, { glow: true }), Kit.box(0.3, 0.1, LL, 8.7, PA.H, 0, K.red, { glow: true })]);
-  const props = { pcPad: pad, pcDisc: disc, pcBorder: border, pcIsleA: isle(0), pcIsleB: isle(1), pcIsleC: isle(2), pcPalace: palace };
+  const props = { pcIsland: island, pcBack: back, pcBlue: blue, pcPad: pad, pcDisc: disc, pcBorder: border, pcIsleA: isle(0), pcIsleB: isle(1), pcIsleC: isle(2), pcPalace: palace };
   ENV3D.palace = Object.assign({}, ENV3D.neon, {
     name: 'PALAIS ARABE', entrance: null, props: Object.assign({}, ENV3D.neon.props, props),
     sky: { top: '#2a0a14', mid: '#a02a1a', horizon: '#e0582a' }, sunDisc: { color: '#ffb070', size: 5 }, sunGlow: 0.6, sunPos: [0, 7], fog: { color: '#6a1a2a', near: 60, far: 420 }, hemi: { sky: '#ff9a70', ground: '#3a1060', intensity: 1.7 }, sun: { color: '#ffb080', intensity: 1.1, position: [0, 9, -6] }, groundFar: '#14061c',
@@ -32,7 +38,9 @@ window.ENV3D = window.ENV3D || {};
       if (kk * 12 < PA.pad) out.push({ prop: 'pcPad', x: 0, dist: 6, solo: true, dy: -0.15 });
       for (const d of PA.discs()) if (Math.floor(d.z / 120) === kk) out.push({ prop: 'pcDisc', x: d.x * 2.2 / 0.62, dist: (d.z % 120) / 10, solo: true, dy: -0.15 });
       if (kk % 5 === 2 && kk < N - 8) for (const s of [-1, 1]) out.push({ prop: 'pcIsle' + 'ABC'[mod(kk + (s > 0 ? 1 : 0), 3)], x: s * (60 + hr(kk, s) * 40), dist: 6, solo: true, dy: -6 });
-      if (kk === Math.round(PA.L / 12) + 1) out.push({ prop: 'pcPalace', x: 0, dist: 6, solo: true, dy: 2.0 });
+      if (kk === Math.round((PA.L + 30) / 12)) out.push({ prop: 'pcIsland', x: 0, dist: 6, solo: true, dy: -0.15 });
+      if (kk === PA.back.slot) out.push({ prop: 'pcBack', x: 0, dist: 6, solo: true, dy: 0 });
+      if (kk === 1) out.push({ prop: 'pcBlue', x: PA.blueprint.x, dist: 6, solo: true, dy: 0 });
       return out; },
   });
 })();
