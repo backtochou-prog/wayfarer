@@ -207,18 +207,18 @@ const NEON_CORNER = {
   // (Z0..Z0+W along the circuit's axis, centred on the district's gate: the user's red box O4); the platforms (x: centre across, w: width, line); the slots of the hall that are the atrium, the escalators and the
   // signs; its 4 ENTRANCES (E1 left arch, E2 right arch, E3 left escalator, E4 right escalator) and 4 EXITS (S1 .. S4, towards the north); `links`: which route comes in by which entrance; `exits`: the segments
   // that follow each exit (null: not built yet, the exit S3 is used). To re-route, edit `links` / `exits`; to resize, edit L / W / H.
-  STATION: { L: 300, W: 160, H: 35, Z0: 1432, colors: {},
+  STATION: { L: 160, W: 300, H: 35, Z0: 1432, colors: {},      // (2026-11-29, the user: the 4 exits FACE the runner: the hall is crossed along its 160 m, 300 m wide, the 4 exits side by side in the far wall)
     platforms: [{ x: -22, w: 8, line: 'A' }, { x: -40, w: 8, line: 'A' }, { x: 22, w: 8, line: 'B' }, { x: 40, w: 8, line: 'B' }],
     pic: { h: 24, y: 6 }, picSlots: [],      // (2026-11-28, the user: "enlever ces images partout": none hung; the list is kept to hang some again: [[slot, side], ...])
          // (the user's picture of the hall, hung on the walls: its height in metres, its foot, and the slots/sides where it hangs)
-    atriumSlot: 12, escSlots: [9, 11], escUp: 9, escLoop: 0, signSlot: 3,
+    atriumSlot: 6, escSlots: [3, 5], escUp: 9, escLoop: 0, signSlot: 2, exitKey: { S1: 'left', S2: 'left', S3: null, S4: 'right' },
     entrances: { E1: 'arche gauche (ligne A)', E2: 'arche droite (ligne B)', E3: 'escalier gauche du milieu', E4: 'escalier droit du milieu' },
     ramp: { start: 18, n: 14, cut: 2 },      // (the two OPEN GLASS RAMPS down to the escalators: they leave the glass way `start` slots before the district, dive over `n` slots, and the run goes on into the hall `cut` slots before the district)
     links: { A10: 'E2', L1: 'E2', A6: 'E1', A19: 'E3', A17: 'E4', A4: 'E3', A11: 'E4', A12: 'E4' },
-    showDoors: false,      // (2026-11-28, the user: "efface les 4 sorties": the doors are not drawn; their places (exitX) and their routes (exits) are kept)
-    exitX: { S1: -147, S2: -37, S3: 39, S4: 157 },      // (the user's red lines: where each exit leaves the 300 m station, metres across from its middle, + right; the hall draws a door at that place, along its right wall)
+    showDoors: true,      // (2026-11-28, the user: "efface les 4 sorties": the doors are not drawn; their places (exitX) and their routes (exits) are kept)
+    exitX: { S1: -140, S2: -60, S3: 0, S4: 140 },      // (across the far wall, metres from the middle: S3, the built one, is in front of the runner's road)      // (the user's red lines: where each exit leaves the 300 m station, metres across from its middle, + right; the hall draws a door at that place, along its right wall)
     exitName: { S1: 'tour ronde', S3: 'ville souterraine' }, defaultExit: 'S3',      // (the exit taken when no door is chosen: the end of the hall)
-    doorSlot(x) { return Math.max(1, Math.min(Math.round(this.L / 12) - 2, Math.floor((this.exitX[x] + this.L / 2) / 12))); },
+    doorSlot(x) { return Math.round(this.L / 12) - 1; },
     exits: { S1: [{ seg: 'metroLink' }, { seg: 'archTunnel' }, { seg: 'palaceRun' }], S2: null, S3: [{ seg: 'underRoad' }, { seg: 'underCity' }, { seg: 'underClimb' }], S4: null }, exitTo: { A10: 'S3', L1: 'S3', A6: 'S3', A19: 'S3', A17: 'S3' },
     route(from, before) { const x = this.exitTo[from] || 'S3', ex = this.exits[x] || this.exits.S3; return (before || []).concat([{ seg: 'metroStation' }], ex); } },      // (the arch tunnel under the left round quarter: metres right of the district's avenue, metres along it)
   LIFT_F0: 4, LIFT_F1: 350 / 12, LIFT_X: 232, LIFT_STOP: 12.5,
@@ -390,7 +390,7 @@ const TRACK = {
     archTunnel: { name: 'TUNNEL SOUTERRAIN', biome: 'archTunnel', noPortal: true, length: 1800, curve: 0, first: 260, spacing: 210, district: 300, opening: true, stay: true, calmStart: true,
                   patterns: ['line', 'hurdle', 'crateJump', 'slideGate', 'trailR', 'dodgeL', 'zig'] },
     // THE METRO STATION's hall (NEON_CORNER.STATION): the run crosses its 300 m length; reached by a route of the table `STATION.links` (Game: liftRoute / the mall descent), left by an exit of `STATION.exits`.
-    metroStation: { name: 'STATION MÉTRO', biome: 'metroStation', noPortal: true, length: 3000, curve: 0, first: 300, spacing: 210, district: 300, opening: true, stay: true, calmStart: true,
+    metroStation: { name: 'STATION MÉTRO', biome: 'metroStation', noPortal: true, length: 1920, curve: 0, first: 300, spacing: 210, district: 300, opening: true, stay: true, calmStart: true,
                     patterns: ['line', 'hurdle', 'crateJump', 'slideGate', 'trailR', 'dodgeL', 'zig'] },
     // THE PALACE RUN (NEON_CORNER.PALACE): the road is VOID (voidRoad: not drawn, falling = death, Game.step), spiral platforms to jump, coins above them, the Arab palace at the end
     palaceRun: { name: 'PALAIS ARABE', biome: 'palace', noPortal: true, voidRoad: true, length: 9600, curve: 0, first: 400, spacing: 400, district: 300, opening: true, stay: true, calmStart: true, patterns: ['line'] },
