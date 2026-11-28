@@ -42,11 +42,12 @@ window.ENV3D = window.ENV3D || {};
   const abyss = () => Kit.merge([Kit.box(240, 0.5, LL, 0, -46, 0, '#3a0f6a', { glow: true }), Kit.box(240, 0.3, LL, 0, -44, 0, '#14061c')]);
   const props = { pcPadEnd: pad(true), pcAbyss: abyss, pcIsland: island, pcBack: back, pcBlue: blue, pcPad: pad(false), pcDisc: disc, pcBorder: border, pcIsleA: isle(0), pcIsleB: isle(1), pcIsleC: isle(2), pcPalace: palace };
   ENV3D.palace = Object.assign({}, ENV3D.neon, {
-    name: 'PALAIS ARABE', entrance: null, props: Object.assign({}, ENV3D.neon.props, props),
+    name: 'PALAIS ARABE', entrance: null, props: Object.assign({}, ENV3D.neon.props, ENV3D.archTunnel ? ENV3D.archTunnel.props : {}, props),
     sky: { top: '#2a0a14', mid: '#a02a1a', horizon: '#e0582a' }, sunDisc: { color: '#ffb070', size: 5 }, sunGlow: 0.6, sunPos: [0, 7], fog: { color: '#6a1a2a', near: 60, far: 420 }, hemi: { sky: '#ff9a70', ground: '#3a1060', intensity: 1.7 }, sun: { color: '#ffb080', intensity: 1.1, position: [0, 9, -6] }, groundFar: '#14061c',
     road: ENV3D.archTunnel ? ENV3D.archTunnel.road : Object.assign({}, ENV3D.neon.road, { asphalt: ['#0a0414', '#08030f'] }),      // (the arch tunnel's road: the start pad is that road lengthened)
     layout(i) { const g = typeof window !== 'undefined' && window.__wf, w = g && g.world, P = w && w.pieceAt(i * 120 + 60), kk = P && P.id === 'palaceRun' ? Math.round((i * 120 - P.z0) / 120) : -1; if (kk < 0) return [];
       const out = []; if (kk < N - 2) out.push({ prop: 'pcBorder', x: 0, dist: 6, solo: true });
+      if (kk * 12 < PA.pad && ENV3D.archTunnel) out.push({ prop: (kk * 12 + 12 >= PA.pad ? 'ucArchEnd' : 'ucArch') + mod(kk, 3), x: 0, dist: 6, solo: true, dy: -0.15 });      // (the arch tunnel goes on over the start pad, up to the void)
       if (kk * 12 < PA.pad && kk * 12 + 12 >= PA.pad) out.push({ prop: 'pcPadEnd', x: 0, dist: 6, solo: true, dy: -0.15 });
       if (kk < N) out.push({ prop: 'pcAbyss', x: 0, dist: 6, solo: true, dy: 0 });
       for (const d of PA.discs()) if (Math.floor(d.z / 120) === kk) out.push({ prop: 'pcDisc', x: d.x * 2.2 / 0.62, dist: (d.z % 120) / 10, solo: true, dy: -0.15 });
