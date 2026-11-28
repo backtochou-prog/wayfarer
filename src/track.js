@@ -196,7 +196,7 @@ const NEON_CORNER = {
   ARCH: { X: -232, Z0: 260, Z1: 440 },
   // THE METRO LINK TUNNEL (the user, 2026-11-28; src3d/env_link.js): from the station's exit S1 to the arch tunnel: 18 m wide, a rail on the left and the player's reserved track on the right; the last `widen` slots it grows
   // vaster and ends in two openings: RIGHT = the arch tunnel (the Palace), LEFT (leftPortal: x range, m) = the rail's own tunnel. railX / railEnd: where the rail runs (m left of the road) and where it ends; barrierX: the barrier.
-  LINK: { slots: 24, widen: 10, extraL: 26, extraR: 3, extraH: 4, railX: 7.8, railEnd: 24, barrierX: 4.9, leftPortal: [-29, -19] },
+  LINK: { slots: 24, widen: 10, extraL: 26, extraR: 3, extraH: 4, railX: 12.6, railEnd: 28, barrierX: 7.6, leftPortal: [-29, -19] },
   // THE PALACE RUN (the user, 2026-11-28, a blueprint "NEO METROPOLIS RUN - LEVEL BLUEPRINT" and a picture: 800 m, a 60 m wide path over a 200 m VOID, 12 m spiral platforms 1.5 m high that must be jumped from one to the next,
   // red and cyan neon borders, the Arab palace at the end; falling in the void kills). The new game branched at the end of the arch tunnel (STATION.exits.S1). Everything is here: L (m), W (m), the disc (D diameter,
   // H height), the start pad and the end island, and the gaps: discs follow each other every `p0` m at first, every `p1` m at the end (disc length D, so the gap is period - D).
