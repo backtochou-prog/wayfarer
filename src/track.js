@@ -206,7 +206,9 @@ const NEON_CORNER = {
     ramp: { start: 18, n: 14, cut: 2 },      // (the two OPEN GLASS RAMPS down to the escalators: they leave the glass way `start` slots before the district, dive over `n` slots, and the run goes on into the hall `cut` slots before the district)
     links: { A10: 'E2', L1: 'E2', A6: 'E1', A19: 'E3', A17: 'E4', A4: 'E3', A11: 'E4', A12: 'E4' },
     exitX: { S1: -147, S2: -37, S3: 39, S4: 157 },      // (the user's red lines: where each exit leaves the 300 m station, metres across from its middle, + right; the hall draws a door at that place, along its right wall)
-    exits: { S1: null, S2: null, S3: [{ seg: 'underRoad' }, { seg: 'underCity' }, { seg: 'underClimb' }], S4: null }, exitTo: { A10: 'S3', L1: 'S3', A6: 'S3', A19: 'S3', A17: 'S3' },
+    exitName: { S1: 'tour ronde', S3: 'ville souterraine' }, defaultExit: 'S3',      // (the exit taken when no door is chosen: the end of the hall)
+    doorSlot(x) { return Math.max(1, Math.min(Math.round(this.L / 12) - 2, Math.floor((this.exitX[x] + this.L / 2) / 12))); },
+    exits: { S1: [{ seg: 'archTunnel' }], S2: null, S3: [{ seg: 'underRoad' }, { seg: 'underCity' }, { seg: 'underClimb' }], S4: null }, exitTo: { A10: 'S3', L1: 'S3', A6: 'S3', A19: 'S3', A17: 'S3' },
     route(from, before) { const x = this.exitTo[from] || 'S3', ex = this.exits[x] || this.exits.S3; return (before || []).concat([{ seg: 'metroStation' }], ex); } },      // (the arch tunnel under the left round quarter: metres right of the district's avenue, metres along it)
   LIFT_F0: 4, LIFT_F1: 350 / 12, LIFT_X: 232, LIFT_STOP: 12.5,
   liftM(f) { const r = 0.12, s = 1 / (1 - r), t = (f - this.LIFT_F0) / (this.LIFT_F1 - this.LIFT_F0), L = this.BIKE_DX + this.BIKE_G;
