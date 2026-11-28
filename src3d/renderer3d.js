@@ -179,7 +179,7 @@ class Renderer3D {
 
   // sky, fog, background and light colours blended from the opening biome toward `toId` (quantised, so only ~16 repaints)
   applyAtmosphere(toId, t, fromId) {                       // (`fromId`: blend from that biome's look instead of the opening one, in 32 steps: the tunnel under the sea)
-    const S = fromId ? 32 : 16, q = Math.round(t * S) / S, from = fromId || this.baseId;
+    const S = fromId ? 32 : 16, from = fromId || this.baseId, indoor = !!(this.envs[toId] && this.envs[toId].indoor), q = indoor ? 1 : Math.round(t * S) / S;      // (indoor: a tunnel or a station under the ground: its own dark look at once, no sky and no sun blended in from the street)
     if (toId === this.atmoTo && q === this.atmoQ && from === this.atmoFrom) return;
     this.atmoTo = toId; this.atmoQ = q; this.atmoFrom = from; this.atmoKey = toId + q + from;
     const a = this.envs[from], b = this.envs[toId], [c0, c1, top, mid, hor] = this._c;
@@ -192,7 +192,7 @@ class Renderer3D {
     { const pa = a.sunPos || [-70, 28], pb = b.sunPos || [-70, 28], so = this.sunOff;
       so.x = pa[0] + (pb[0] - pa[0]) * q; so.y = pa[1] + (pb[1] - pa[1]) * q; so.glow = (a.sunGlow || 0) + ((b.sunGlow || 0) - (a.sunGlow || 0)) * q; so.size = a.sunDisc.size + (b.sunDisc.size - a.sunDisc.size) * q;
       this.sunDisc.scale.setScalar(250 * Math.tan(so.size * Math.PI / 360)); this.sunGlow.scale.setScalar(250 * Math.tan(so.size * Math.PI / 360) * 7); this.sunGlow.material.opacity = Math.min(1, so.glow); this.sunGlow.visible = so.glow > 0.02; }
-    lerpTo(top, a.sky.top, b.sky.top); lerpTo(mid, a.sky.mid, b.sky.mid); lerpTo(hor, a.sky.horizon, b.sky.horizon);
+    lerpTo(top, a.sky.top, b.sky.top); lerpTo(mid, a.sky.mid, b.sky.mid); lerpTo(hor, a.sky.horizon, b.sky.horizon); this.sunDisc.visible = !indoor; if (indoor) this.sunGlow.visible = false;
     const col = this.sky.geometry.attributes.color, arr = col.array, H = this.domeH;
     for (let i = 0; i < H.length; i++) {
       const h = H[i];

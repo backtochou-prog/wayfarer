@@ -27,6 +27,7 @@ window.ENV3D = window.ENV3D || {};
   const props = {}; for (let k = 0; k < 3; k++) { props['ucArch' + k] = arch(k, false); props['ucArchEnd' + k] = arch(k, true); }
   const road = Object.assign({}, ENV3D.neon.road, { mark: '#ffffff', edge: '#35e6ff', asphalt: ['#1b1236', '#150e2c'] });
   ENV3D.archTunnel = Object.assign({}, ENV3D.neon, {
+    indoor: true,
     name: 'TUNNEL SOUTERRAIN', entrance: null, props: Object.assign({}, ENV3D.neon.props, props), road,
     sky: { top: '#0a0420', mid: '#1a0838', horizon: '#3a1060' }, fog: { color: '#12062a', near: 30, far: 170 }, hemi: { sky: '#c080ff', ground: '#301060', intensity: 1.8 },
     sun: { color: '#9fe8ff', intensity: 1.1, position: [0, 9, 4] }, groundFar: '#0e0620',
