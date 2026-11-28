@@ -392,8 +392,8 @@ class Renderer3D {
     }
     // THE CANAL BETWEEN THE TWO DOORS of a passage (Portal): from the entry door to the exit door the houses, the road and the ground are not drawn: a tube of pink light joins the two spirals
     let cut = null; if (g.portal && typeof PortalArt !== 'undefined') for (const q of g.portal.list) if (p.z > q.zIn - 1200 && p.z < q.zOut + 100) { cut = [q.zIn * U.Z, q.zOut * U.Z]; break; }
-    this.road.cut = cut; this.cut = cut; this.road.art = this.artRange(g); this.road.cny = this.canyonRange(g);                    // (ART CITY's road is grey with white lines: Road3D.palBand)
-    this.groundPivot.visible = this.groundBack.visible = !under && !(cut && rz - 7.5 > cut[0] && rz - 7.5 < cut[1]);
+    { const VP = w.pieces.find(q => q.seg && q.seg.voidRoad && p.z > q.z0 - 3000 && p.z < q.z1 + 100); this.voidCut = VP ? [VP.z0 * U.Z, VP.z1 * U.Z] : null; this.road.cut = cut || this.voidCut; } this.cut = cut; this.road.art = this.artRange(g); this.road.cny = this.canyonRange(g);                    // (ART CITY's road is grey with white lines: Road3D.palBand)
+    this.groundPivot.visible = this.groundBack.visible = !under && !(cut && rz - 7.5 > cut[0] && rz - 7.5 < cut[1]) && !(this.voidCut && rz > this.voidCut[0] - 60 && rz < this.voidCut[1] + 60);
     if (!this.tubeSegs && typeof PortalArt !== 'undefined') { this.tubeSegs = []; for (let k = 0; k < 16; k++) { const geo = new THREE.CylinderGeometry(5.5, 5.5, 5.2, 28, 1, true); geo.rotateX(Math.PI / 2); const m = new THREE.Mesh(geo, PortalArt.tubeMaterial()); m.visible = false; m.frustumCulled = false; this.scene.add(m); this.tubeSegs.push(m); } }
     if (this.tubeSegs) {
       const T = this.tubeSegs, mat = PortalArt.tubeMaterial(); for (const m of T) m.visible = false;
@@ -543,8 +543,8 @@ class Renderer3D {
     const pb = w.playerBand(p.z, p.x), relX = (p.x + pb.off + (g.grindK || 0) * (g.grindOff || 0)) * U.X - Lref;      // (THE GRIND: over onto the low wall)
     { const NC = typeof NEON_CORNER !== 'undefined' ? NEON_CORNER : null, d = g.detour, qf = NC && d ? (p.z - d.z0) / NC.SLOT - (NC.STREET + NC.TUNNEL + NC.ART) : 0, h = !NC || !d || !NC.walkH ? 0 : d.liftT && NC.liftH && d.zS != null ? NC.liftH(Math.max(NC.LIFT_F0, (p.z - d.zS) / NC.SLOT)) + WALK_Y : d.walk && qf >= NC.WALK_Q && qf < NC.CANYON + NC.DOWN + NC.WALK_END ? NC.walkH(qf) + WALK_Y : g.onLane && qf > -NC.ART && qf < NC.CANYON + NC.DOWN + 118 ? NC.laneH(qf) + WALK_Y : this.sideRaise(g, p.z);      // (+ WALK_Y: every prop stands on the 15 cm pavement level, the road's own surface is at 0: the strips, the decks and the roads authored at height T are at T + WALK_Y)
            // (THE WALK and ART CITY's BIKE LANE: the runner stands ON the dirt, the paving, the sand and the lane's strip, not sunk in them)
-      this._wkH = (this._wkH || 0) + (h - (this._wkH || 0)) * Math.min(1, dt * 8); if (Math.abs(this._wkH - h) < 0.002) this._wkH = h; }
-    const lift = (SC ? 0.85 * Math.max(0, Math.min(1, ((p.x + pb.off) * U.X - 6.6) / 0.8)) : 0) + this._wkH;       // in the cutscene the runner steps up onto the platform (0.85 m)
+      this._wkH = (this._wkH || 0) + ((g.onDiscH || 0) + h - (this._wkH || 0)) * Math.min(1, dt * 8); if (Math.abs(this._wkH - h) < 0.002) this._wkH = h; }
+    const lift = (SC ? 0.85 * Math.max(0, Math.min(1, ((p.x + pb.off) * U.X - 6.6) / 0.8)) : 0) + this._wkH - (g.state === 'over' && g.killer && g.killer.kind === 'void' ? Math.min(90, g.overT * g.overT * 70) : 0);       // in the cutscene the runner steps up onto the platform (0.85 m); in the void (the palace run) the runner falls
     this.runner.group.position.set(relX, p.jy * U.Y + lift + (g.grind ? g.grindY : 0), 0); this.runner.group.visible = !(SC && SC.boarded);
     // THE VORTEX ABSORBS THE RUNNER (a crate ended the run): for 0.8 s the runner is pulled to the middle of the disc, turning faster and faster, shrinking, sinking into the spiral (the disc is solid, so the part below its
     // top is hidden: it goes down the hole); the disc spins up and its funnel swells. Absorbing means `absK` > 0; otherwise the runner is as ever.

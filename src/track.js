@@ -194,6 +194,12 @@ const NEON_CORNER = {
   // the way goes on DOWN through the centre (mallDescent), the blueprint tunnel, the underground city and the climb (World.reroute).
   DESC_Q: 22, PIT_N: 7, PIT_M: 8,
   ARCH: { X: -232, Z0: 260, Z1: 440 },
+  // THE PALACE RUN (the user, 2026-11-28, a blueprint "NEO METROPOLIS RUN - LEVEL BLUEPRINT" and a picture: 800 m, a 60 m wide path over a 200 m VOID, 12 m spiral platforms 1.5 m high that must be jumped from one to the next,
+  // red and cyan neon borders, the Arab palace at the end; falling in the void kills). The new game branched at the end of the arch tunnel (STATION.exits.S1). Everything is here: L (m), W (m), the disc (D diameter,
+  // H height), the start pad and the end island, and the gaps: discs follow each other every `p0` m at first, every `p1` m at the end (disc length D, so the gap is period - D).
+  PALACE: { L: 800, W: 60, D: 5, H: 1.5, pad: 30, island: 40, p0: 12, p1: 16, first: 4, coins: 3,      // (2026-11-28, the user: "poser les [spirales] dans des places differentes, 3 pieces a chaque 12 m": one platform every 12 m at first (16 m at the end), each in one of the 3 lanes, 3 coins on each; D: its diameter, 5 m (the blueprint's 12 m would cover the 3 lanes)
+    discs() { if (this._d) return this._d; const out = [], end = this.L * 10, h = k => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }; let z = (this.pad + this.D / 2 + this.first) * 10, lane = 0, k = 0; while (z < end - 60) { lane = Math.max(-1, Math.min(1, lane + Math.floor(h(k++) * 3) - 1)); out.push({ z, x: lane * 0.62 }); const t = z / end; z += (this.p0 + (this.p1 - this.p0) * t) * 10; } return (this._d = out); },
+    onSolid(zr, x) { if (zr < this.pad * 10 || zr > this.L * 10) return true; const R = this.D / 2 + 0.4; for (const d of this.discs()) { if (Math.abs(zr - d.z) > R * 10) continue; if (Math.hypot((x - d.x) * (2.2 / 0.62), (zr - d.z) / 10) <= R) return true; } return false; } },
   // THE METRO STATION (the user, 2026-11-27, "fait ce qui peut etre modifie legerement au futur"): EVERY choice is in this table. Size in metres (L along the run, W across, H high); where it lies under the world
   // (Z0..Z0+W along the circuit's axis, centred on the district's gate: the user's red box O4); the platforms (x: centre across, w: width, line); the slots of the hall that are the atrium, the escalators and the
   // signs; its 4 ENTRANCES (E1 left arch, E2 right arch, E3 left escalator, E4 right escalator) and 4 EXITS (S1 .. S4, towards the north); `links`: which route comes in by which entrance; `exits`: the segments
@@ -208,7 +214,7 @@ const NEON_CORNER = {
     exitX: { S1: -147, S2: -37, S3: 39, S4: 157 },      // (the user's red lines: where each exit leaves the 300 m station, metres across from its middle, + right; the hall draws a door at that place, along its right wall)
     exitName: { S1: 'tour ronde', S3: 'ville souterraine' }, defaultExit: 'S3',      // (the exit taken when no door is chosen: the end of the hall)
     doorSlot(x) { return Math.max(1, Math.min(Math.round(this.L / 12) - 2, Math.floor((this.exitX[x] + this.L / 2) / 12))); },
-    exits: { S1: [{ seg: 'archTunnel' }], S2: null, S3: [{ seg: 'underRoad' }, { seg: 'underCity' }, { seg: 'underClimb' }], S4: null }, exitTo: { A10: 'S3', L1: 'S3', A6: 'S3', A19: 'S3', A17: 'S3' },
+    exits: { S1: [{ seg: 'archTunnel' }, { seg: 'palaceRun' }], S2: null, S3: [{ seg: 'underRoad' }, { seg: 'underCity' }, { seg: 'underClimb' }], S4: null }, exitTo: { A10: 'S3', L1: 'S3', A6: 'S3', A19: 'S3', A17: 'S3' },
     route(from, before) { const x = this.exitTo[from] || 'S3', ex = this.exits[x] || this.exits.S3; return (before || []).concat([{ seg: 'metroStation' }], ex); } },      // (the arch tunnel under the left round quarter: metres right of the district's avenue, metres along it)
   LIFT_F0: 4, LIFT_F1: 350 / 12, LIFT_X: 232, LIFT_STOP: 12.5,
   liftM(f) { const r = 0.12, s = 1 / (1 - r), t = (f - this.LIFT_F0) / (this.LIFT_F1 - this.LIFT_F0), L = this.BIKE_DX + this.BIKE_G;
@@ -381,6 +387,8 @@ const TRACK = {
     // THE METRO STATION's hall (NEON_CORNER.STATION): the run crosses its 300 m length; reached by a route of the table `STATION.links` (Game: liftRoute / the mall descent), left by an exit of `STATION.exits`.
     metroStation: { name: 'STATION MÉTRO', biome: 'metroStation', noPortal: true, length: 3000, curve: 0, first: 300, spacing: 210, district: 300, opening: true, stay: true, calmStart: true,
                     patterns: ['line', 'hurdle', 'crateJump', 'slideGate', 'trailR', 'dodgeL', 'zig'] },
+    // THE PALACE RUN (NEON_CORNER.PALACE): the road is VOID (voidRoad: not drawn, falling = death, Game.step), spiral platforms to jump, coins above them, the Arab palace at the end
+    palaceRun: { name: 'PALAIS ARABE', biome: 'palace', noPortal: true, voidRoad: true, length: 8400, curve: 0, first: 400, spacing: 400, district: 300, opening: true, stay: true, calmStart: true, patterns: ['line'] },
     // THE PARKING between the shopping centre's gallery and the blueprint tunnel (the user, 2026-11-26: "un grand parking ... pour que la route goudronnee commence depuis le parking"): a big underground car park, 400 m.
     mallParking: { name: 'PARKING', biome: 'mallPark', noPortal: true, length: 4000, curve: 0, first: 300, spacing: 210, district: 600, opening: true, stay: true, calmStart: true,
                    patterns: ['line', 'hurdle', 'crateJump', 'slideGate', 'trailR', 'dodgeL', 'zig'] },
