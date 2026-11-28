@@ -216,6 +216,7 @@ const NEON_CORNER = {
     ramp: { start: 18, n: 14, cut: 2 },      // (the two OPEN GLASS RAMPS down to the escalators: they leave the glass way `start` slots before the district, dive over `n` slots, and the run goes on into the hall `cut` slots before the district)
     // THE STRATEGIC PLAN OF THE ENTRANCES (the user, 2026-11-29): which exits each entrance can lead to, by the player's choice (LEFT / RIGHT held before the far wall; nothing held = the road, S3):
     // E1: S1 or S2 · E2: S2 or S3 · E3: S3 or S4 · E4: S3 or S4. Edit `reach` to change it; an exit that is not built yet (exits[x] null) is ignored and the road (S3) is taken.
+    _xl(xm) { return xm * (0.62 / 2.2); },      // (metres across -> lateral units)
     reach: { E1: { left: 'S1', right: 'S2' }, E2: { left: 'S2', right: 'S3' }, E3: { left: 'S3', right: 'S4' }, E4: { left: 'S3', right: 'S4' } },
     links: { A10: 'E2', L1: 'E2', A6: 'E1', A19: 'E3', A17: 'E4', A4: 'E3', A11: 'E4', A12: 'E4' },
     showDoors: true,      // (2026-11-28, the user: "efface les 4 sorties": the doors are not drawn; their places (exitX) and their routes (exits) are kept)
