@@ -211,7 +211,7 @@ const NEON_CORNER = {
     platforms: [{ x: -22, w: 8, line: 'A' }, { x: -40, w: 8, line: 'A' }, { x: 22, w: 8, line: 'B' }, { x: 40, w: 8, line: 'B' }],
     pic: { h: 24, y: 6 }, picSlots: [],      // (2026-11-28, the user: "enlever ces images partout": none hung; the list is kept to hang some again: [[slot, side], ...])
          // (the user's picture of the hall, hung on the walls: its height in metres, its foot, and the slots/sides where it hangs)
-    atriumSlot: 6, escSlots: [3, 5], escUp: 9, escLoop: 0, signSlot: 2, exitKey: { S1: 'left', S2: 'left', S3: null, S4: 'right' },
+    atriumSlot: 3, escSlots: [5, 6], escUp: 9, escLoop: 0, signSlot: 2, exitKey: { S1: 'left', S2: 'left', S3: null, S4: 'right' },
     entrances: { E1: 'arche gauche (ligne A)', E2: 'arche droite (ligne B)', E3: 'escalier gauche du milieu', E4: 'escalier droit du milieu' },
     ramp: { start: 18, n: 14, cut: 2 },      // (the two OPEN GLASS RAMPS down to the escalators: they leave the glass way `start` slots before the district, dive over `n` slots, and the run goes on into the hall `cut` slots before the district)
     links: { A10: 'E2', L1: 'E2', A6: 'E1', A19: 'E3', A17: 'E4', A4: 'E3', A11: 'E4', A12: 'E4' },
@@ -390,7 +390,7 @@ const TRACK = {
     archTunnel: { name: 'TUNNEL SOUTERRAIN', biome: 'archTunnel', noPortal: true, length: 1800, curve: 0, first: 260, spacing: 210, district: 300, opening: true, stay: true, calmStart: true,
                   patterns: ['line', 'hurdle', 'crateJump', 'slideGate', 'trailR', 'dodgeL', 'zig'] },
     // THE METRO STATION's hall (NEON_CORNER.STATION): the run crosses its 300 m length; reached by a route of the table `STATION.links` (Game: liftRoute / the mall descent), left by an exit of `STATION.exits`.
-    metroStation: { name: 'STATION MÉTRO', biome: 'metroStation', noPortal: true, length: 1920, curve: 0, first: 300, spacing: 210, district: 300, opening: true, stay: true, calmStart: true,
+    metroStation: { name: 'STATION MÉTRO', biome: 'metroStation', noPortal: true, length: 1560, curve: 0, first: 300, spacing: 210, district: 300, opening: true, stay: true, calmStart: true,
                     patterns: ['line', 'hurdle', 'crateJump', 'slideGate', 'trailR', 'dodgeL', 'zig'] },
     // THE PALACE RUN (NEON_CORNER.PALACE): the road is VOID (voidRoad: not drawn, falling = death, Game.step), spiral platforms to jump, coins above them, the Arab palace at the end
     palaceRun: { name: 'PALAIS ARABE', biome: 'palace', noPortal: true, voidRoad: true, length: 9600, curve: 0, first: 400, spacing: 400, district: 300, opening: true, stay: true, calmStart: true, patterns: ['line'] },
