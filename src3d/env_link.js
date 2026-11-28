@@ -28,8 +28,9 @@ window.ENV3D = window.ENV3D || {};
     p.push(Kit.box(0.14, 0.12, LL, -LK.barrierX + 0.5, 0.5, 0, C.yel, { glow: true }));
     if (end) { const frame = (x0, x1, y1, col) => { p.push(Kit.box(x1 - x0, 0.3, 0.9, (x0 + x1) / 2, y1, -LL / 2 + 0.1, col, { glow: true })); for (const x of [x0, x1]) p.push(Kit.box(0.3, y1, 0.9, x, 0, -LL / 2 + 0.1, col, { glow: true })); };
       const lw = LK.leftPortal, wallZ = -LL / 2 + 0.4;                                                                                                                 // the end wall: solid except the two openings
-      p.push(Kit.box(lw[0] - xl, H, 0.7, (xl + lw[0]) / 2, 0, wallZ, C.chromeD), Kit.box(-9.3 - lw[1], H, 0.7, (lw[1] - 9.3) / 2, 0, wallZ, C.chromeD), Kit.box(xr - 9.3, H, 0.7, (9.3 + xr) / 2, 0, wallZ, C.chromeD), Kit.box(lw[1] - lw[0], H - 6.5, 0.7, (lw[0] + lw[1]) / 2, 6.5, wallZ, C.chromeD), Kit.box(18.6, H - 8.6, 0.7, 0, 8.6, wallZ, C.chromeD));
-      frame(lw[0], lw[1], 6.5, '#ff9a30'); frame(-9.3, 9.3, 8.4, '#ff3df0'); p.push(Kit.box(lw[1] - lw[0] - 0.6, 6.4, 0.2, (lw[0] + lw[1]) / 2, 0, wallZ - 0.3, '#02030a')); }                // (left: the rail's own tunnel, dark; right: the arch tunnel's mouth, magenta)
+      p.push(Kit.box(lw[0] - xl, H, 0.7, (xl + lw[0]) / 2, 0, wallZ, C.chromeD), Kit.box(-9.3 - lw[1], H, 0.7, (lw[1] - 9.3) / 2, 0, wallZ, C.chromeD), Kit.box(xr - 9.3, H, 0.7, (9.3 + xr) / 2, 0, wallZ, C.chromeD), Kit.box(lw[1] - lw[0], H - 6.5, 0.7, (lw[0] + lw[1]) / 2, 6.5, wallZ, C.chromeD));
+      for (let x = -9.3; x < 9.3; x += 0.2) { const xc = x + 0.1, ey = 8.3 * Math.sqrt(Math.max(0, 1 - (xc / 9.3) * (xc / 9.3))); p.push(Kit.box(0.22, H - ey, 0.7, xc, ey, wallZ, C.chromeD)); }      // (the grey end wall stretches down to the arch: its opening is the arch's own half-ellipse, no frame)
+      frame(lw[0], lw[1], 6.5, '#ff9a30'); p.push(Kit.box(lw[1] - lw[0] - 0.6, 6.4, 0.2, (lw[0] + lw[1]) / 2, 0, wallZ - 0.3, '#02030a')); }                // (left: the rail's own tunnel, dark; right: the arch tunnel's mouth, magenta)
     return Kit.merge(p); };
   const props = {}; for (let i = 0; i <= WN; i++) { props['mlSlot' + i] = slot(i, false); props['mlEnd' + i] = slot(i, true); }
   ENV3D.metroLink = Object.assign({}, ENV3D.neon, {
