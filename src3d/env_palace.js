@@ -35,20 +35,19 @@ window.ENV3D = window.ENV3D || {};
   const back = () => { const W = PA.back.w, H = W * 9 / 16; return { merged: Kit.merge([Kit.box(0.2, 0.2, 0.2, 0, -90, 0, K.rock)]), sprite: new THREE.PlaneGeometry(W, H).translate(0, PA.back.y + H / 2, 0), material: picMat }; };
   const blue = () => { const W = PA.blueprint.w, H = W * 2 / 3; return { merged: Kit.merge([Kit.box(0.4, 6, 0.4, -W / 2 + 1, 0, 0, K.stoneD), Kit.box(0.4, 6, 0.4, W / 2 - 1, 0, 0, K.stoneD)]), sprite: new THREE.PlaneGeometry(W, H).translate(0, 5 + H / 2, 0), material: bpMat }; };
   const island = () => Kit.merge([Kit.cyl(32, 30, 1.4, 0, 0.1, 0, K.stone, { seg: 14 }), Kit.cyl(32.4, 32.4, 0.14, 0, 1.4, 0, K.stoneD, { seg: 14 }), Kit.cyl(30, 12, 26, 0, -26, 0, K.rock, { seg: 10 }), Kit.cyl(5, 1, 30, 8, -56, 0, '#6a1aff', { seg: 6, glow: true })]);
-  const pad = (end) => () => { const p = [Kit.box(9, PA.H, LL, 0, 0, 0, K.stone), Kit.box(9.4, 0.14, LL, 0, PA.H - 0.1, 0, K.stoneD)];      // (the start pad, 9 m wide: its edges and its far end are lit so that the void is seen)
-    for (const [x, c] of [[-4.5, K.cyan], [4.5, K.red]]) p.push(Kit.box(0.5, 0.3, LL, x, PA.H, 0, c, { glow: true }), Kit.box(0.9, 0.2, LL, x, PA.H - 0.1, 0, c, { glow: true }));
-    if (end) { for (let q = 0; q < 9; q++) p.push(Kit.box(1, 0.12, 1.2, -4 + q, PA.H, -LL / 2 + 0.7, q % 2 ? '#101010' : '#ffd21a', { glow: q % 2 === 0 })); p.push(Kit.box(9.4, 0.16, 0.3, 0, PA.H, -LL / 2 + 0.15, K.red, { glow: true }));
-      for (const x of [-4.4, 4.4]) p.push(Kit.box(0.3, 4.5, 0.3, x, PA.H, -LL / 2 + 0.3, K.red, { glow: true }), Kit.ico(0.5, x, PA.H + 4.8, -LL / 2 + 0.3, '#ff6a3a', { glow: true })); }
+  const pad = (end) => () => { const p = [Kit.box(0.2, 0.2, 0.2, 0, -90, 0, K.rock)];      // (no slab: the start pad IS the tunnel's road lengthened, drawn by the road itself; only the end of the road is marked, so that the void is seen)
+    if (end) { for (let q = 0; q < 7; q++) p.push(Kit.box(1, 0.12, 1.2, -3 + q, 0.04, -LL / 2 + 0.7, q % 2 ? '#101010' : '#ffd21a', { glow: q % 2 === 0 })); p.push(Kit.box(7.4, 0.16, 0.3, 0, 0.04, -LL / 2 + 0.15, K.red, { glow: true }));
+      for (const x of [-3.6, 3.6]) p.push(Kit.box(0.3, 4.5, 0.3, x, 0, -LL / 2 + 0.3, K.red, { glow: true }), Kit.ico(0.5, x, 4.8, -LL / 2 + 0.3, '#ff6a3a', { glow: true })); }
     return Kit.merge(p); };
   const abyss = () => Kit.merge([Kit.box(240, 0.5, LL, 0, -46, 0, '#3a0f6a', { glow: true }), Kit.box(240, 0.3, LL, 0, -44, 0, '#14061c')]);
   const props = { pcPadEnd: pad(true), pcAbyss: abyss, pcIsland: island, pcBack: back, pcBlue: blue, pcPad: pad(false), pcDisc: disc, pcBorder: border, pcIsleA: isle(0), pcIsleB: isle(1), pcIsleC: isle(2), pcPalace: palace };
   ENV3D.palace = Object.assign({}, ENV3D.neon, {
     name: 'PALAIS ARABE', entrance: null, props: Object.assign({}, ENV3D.neon.props, props),
     sky: { top: '#2a0a14', mid: '#a02a1a', horizon: '#e0582a' }, sunDisc: { color: '#ffb070', size: 5 }, sunGlow: 0.6, sunPos: [0, 7], fog: { color: '#6a1a2a', near: 60, far: 420 }, hemi: { sky: '#ff9a70', ground: '#3a1060', intensity: 1.7 }, sun: { color: '#ffb080', intensity: 1.1, position: [0, 9, -6] }, groundFar: '#14061c',
-    road: Object.assign({}, ENV3D.neon.road, { asphalt: ['#0a0414', '#08030f'] }),
+    road: ENV3D.archTunnel ? ENV3D.archTunnel.road : Object.assign({}, ENV3D.neon.road, { asphalt: ['#0a0414', '#08030f'] }),      // (the arch tunnel's road: the start pad is that road lengthened)
     layout(i) { const g = typeof window !== 'undefined' && window.__wf, w = g && g.world, P = w && w.pieceAt(i * 120 + 60), kk = P && P.id === 'palaceRun' ? Math.round((i * 120 - P.z0) / 120) : -1; if (kk < 0) return [];
       const out = []; if (kk < N - 2) out.push({ prop: 'pcBorder', x: 0, dist: 6, solo: true });
-      if (kk * 12 < PA.pad) out.push({ prop: kk * 12 + 12 >= PA.pad ? 'pcPadEnd' : 'pcPad', x: 0, dist: 6, solo: true, dy: -0.15 });
+      if (kk * 12 < PA.pad && kk * 12 + 12 >= PA.pad) out.push({ prop: 'pcPadEnd', x: 0, dist: 6, solo: true, dy: -0.15 });
       if (kk < N) out.push({ prop: 'pcAbyss', x: 0, dist: 6, solo: true, dy: 0 });
       for (const d of PA.discs()) if (Math.floor(d.z / 120) === kk) out.push({ prop: 'pcDisc', x: d.x * 2.2 / 0.62, dist: (d.z % 120) / 10, solo: true, dy: -0.15 });
       if (kk % 5 === 2 && kk < N - 8) for (const s of [-1, 1]) out.push({ prop: 'pcIsle' + 'ABC'[mod(kk + (s > 0 ? 1 : 0), 3)], x: s * (60 + hr(kk, s) * 40), dist: 6, solo: true, dy: -6 });
