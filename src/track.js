@@ -215,6 +215,7 @@ const NEON_CORNER = {
     entrances: { E1: 'arche gauche (ligne A)', E2: 'arche droite (ligne B)', E3: 'escalier gauche du milieu', E4: 'escalier droit du milieu' },
     ramp: { start: 18, n: 14, cut: 2 },      // (the two OPEN GLASS RAMPS down to the escalators: they leave the glass way `start` slots before the district, dive over `n` slots, and the run goes on into the hall `cut` slots before the district)
     links: { A10: 'E2', L1: 'E2', A6: 'E1', A19: 'E3', A17: 'E4', A4: 'E3', A11: 'E4', A12: 'E4' },
+    showDoors: false,      // (2026-11-28, the user: "efface les 4 sorties": the doors are not drawn; their places (exitX) and their routes (exits) are kept)
     exitX: { S1: -147, S2: -37, S3: 39, S4: 157 },      // (the user's red lines: where each exit leaves the 300 m station, metres across from its middle, + right; the hall draws a door at that place, along its right wall)
     exitName: { S1: 'tour ronde', S3: 'ville souterraine' }, defaultExit: 'S3',      // (the exit taken when no door is chosen: the end of the hall)
     doorSlot(x) { return Math.max(1, Math.min(Math.round(this.L / 12) - 2, Math.floor((this.exitX[x] + this.L / 2) / 12))); },
