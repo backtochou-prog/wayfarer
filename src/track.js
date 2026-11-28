@@ -214,13 +214,18 @@ const NEON_CORNER = {
     atriumSlot: 3, escSlots: [5, 6], escUp: 9, escLoop: 0, signSlot: 2, exitKey: { S1: 'left', S2: 'left', S3: null, S4: 'right' },
     entrances: { E1: 'arche gauche (ligne A)', E2: 'arche droite (ligne B)', E3: 'escalier gauche du milieu', E4: 'escalier droit du milieu' },
     ramp: { start: 18, n: 14, cut: 2 },      // (the two OPEN GLASS RAMPS down to the escalators: they leave the glass way `start` slots before the district, dive over `n` slots, and the run goes on into the hall `cut` slots before the district)
+    // THE STRATEGIC PLAN OF THE ENTRANCES (the user, 2026-11-29): which exits each entrance can lead to, by the player's choice (LEFT / RIGHT held before the far wall; nothing held = the road, S3):
+    // E1: S1 or S2 · E2: S2 or S3 · E3: S3 or S4 · E4: S3 or S4. Edit `reach` to change it; an exit that is not built yet (exits[x] null) is ignored and the road (S3) is taken.
+    reach: { E1: { left: 'S1', right: 'S2' }, E2: { left: 'S2', right: 'S3' }, E3: { left: 'S3', right: 'S4' }, E4: { left: 'S3', right: 'S4' } },
     links: { A10: 'E2', L1: 'E2', A6: 'E1', A19: 'E3', A17: 'E4', A4: 'E3', A11: 'E4', A12: 'E4' },
     showDoors: true,      // (2026-11-28, the user: "efface les 4 sorties": the doors are not drawn; their places (exitX) and their routes (exits) are kept)
-    exitX: { S1: -140, S2: -60, S3: 0, S4: 140 },      // (across the far wall, metres from the middle: S3, the built one, is in front of the runner's road)      // (the user's red lines: where each exit leaves the 300 m station, metres across from its middle, + right; the hall draws a door at that place, along its right wall)
+    exitX: { S1: -123, S2: -71, S3: 71, S4: 123 },      // (the user's picture of the wall, 2026-11-29: SORTIE A, B | the terrace and the METRO sign | SORTIE C, D; A and C on foot (arrow), B and D by car; A..D = S1..S4)
+    letters: { S1: 'A', S2: 'B', S3: 'C', S4: 'D' }, icons: { S1: 'up', S2: 'car', S3: 'up', S4: 'car' },
+         // (across the far wall, metres from the middle: S3, the built one, is in front of the runner's road)      // (the user's red lines: where each exit leaves the 300 m station, metres across from its middle, + right; the hall draws a door at that place, along its right wall)
     exitName: { S1: 'tour ronde', S3: 'ville souterraine' }, defaultExit: 'S3',      // (the exit taken when no door is chosen: the end of the hall)
     doorSlot(x) { return Math.round(this.L / 12) - 1; },
     exits: { S1: [{ seg: 'metroLink' }, { seg: 'archTunnel' }, { seg: 'palaceRun' }], S2: null, S3: [{ seg: 'underRoad' }, { seg: 'underCity' }, { seg: 'underClimb' }], S4: null }, exitTo: { A10: 'S3', L1: 'S3', A6: 'S3', A19: 'S3', A17: 'S3' },
-    route(from, before) { const x = this.exitTo[from] || 'S3', ex = this.exits[x] || this.exits.S3; return (before || []).concat([{ seg: 'metroStation' }], ex); } },      // (the arch tunnel under the left round quarter: metres right of the district's avenue, metres along it)
+    route(from, before) { const x = this.exitTo[from] || 'S3', ex = this.exits[x] || this.exits.S3; return (before || []).concat([{ seg: 'metroStation', entrance: this.links[from] || 'E2' }], ex); } },      // (the arch tunnel under the left round quarter: metres right of the district's avenue, metres along it)
   LIFT_F0: 4, LIFT_F1: 350 / 12, LIFT_X: 232, LIFT_STOP: 12.5,
   liftM(f) { const r = 0.12, s = 1 / (1 - r), t = (f - this.LIFT_F0) / (this.LIFT_F1 - this.LIFT_F0), L = this.BIKE_DX + this.BIKE_G;
     return L + (this.LIFT_X - L) * (t <= 0 ? 0 : t >= 1 ? 1 : t < r ? s * t * t / (2 * r) : t <= 1 - r ? s * (t - r / 2) : 1 - s * (1 - t) * (1 - t) / (2 * r)); },

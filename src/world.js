@@ -79,7 +79,7 @@ class World {
     let P;
     if (spec.seg) {
       const seg = T.segments[spec.seg], nx = this.peekSpec();
-      P = { type: 'seg', id: spec.seg, seg, uid, z0, z1: z0 + seg.length, prev };
+      P = { type: 'seg', id: spec.seg, seg, uid, z0, z1: z0 + seg.length, prev, entrance: spec.entrance };
       this.genSegment(spec.seg, z0, seg.length, 'main', 0, nx && nx.fork ? GUIDE_DIST + 40 : 0);   // nothing in the stretch before a junction
     } else {
       const f = T.forks[spec.fork], fe = z0 + f.zone, be = fe + f.branchLen;
