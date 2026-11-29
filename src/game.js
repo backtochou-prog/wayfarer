@@ -639,6 +639,8 @@ class Game {
       if (this.detour.glass) { const zC = this.detour.zC, zE = this.detour.glass === 3 ? this.detour.zE3 : this.detour.dist ? this.detour.z1 : this.detour.z1 - C.EXIT * C.SLOT, g2 = it => it.z >= zC && it.z <= zE && (OBST[it.kind] || it.kind === 'raceGate' || (it.kind === 'coin' && Math.abs(it.x) > 0.2)); if (w.items.some(g2)) w.items = w.items.filter(it => !g2(it)); }
     }
     if (this.detour && p.z > this.detour.z1) { this.detour = null; w.extraLift = null; w.noRoad = null; if (w.extraOff) { w.extraOff = null; w.ver++; } }      // out of the tunnel: back on the neon street
+    { const P = w.pieceAt(p.z); if (P && P.id === 'shipTunnel' && !P.raceGo && this.state === 'play' && p.z >= P.z1 - 3 * NEON_CORNER.SLOT) {      // THE SHIP TUNNEL leads to the KART CIRCUIT's lower zone (under Saturn): its tunnel in the right lane, towards the ship hall, the particle portal and the rings (the user, 2026-11-29)
+        P.raceGo = true; this.kartNow = true; this.kartStart = 'arch'; this.beginRace(null); const R = this.race; if (R && R.kart) { R.menu = false; R.intro = 0; R.cd = 1.2; this.banner = { t: 2.4, text: 'SOUS SATURNE' }; } } }
     this.steer(dt);
     { const P = w.pieceAt(p.z), PA = typeof NEON_CORNER === 'object' && NEON_CORNER.PALACE;      // THE PALACE RUN: the road is a void, only the start pad, the spiral platforms and the end island hold the runner: grounded over the void for 0.08 s = a fall
       if (P && P.seg && P.seg.voidRoad && PA && !P.coinsDone) { P.coinsDone = true; for (const d of PA.discs()) for (let c = 0; c < PA.coins; c++) w.items.push({ kind: 'coin', z: P.z0 + d.z + (c - (PA.coins - 1) / 2) * 35, x: d.lane, h: 12, tag: 'palace' }); }      // (3 coins on each platform)
@@ -685,7 +687,7 @@ class Game {
     if (!this.r.supportsRace || typeof Race === 'undefined' || this.state !== 'play') return;
     if (gate) gate.taken = true;
     const R = this.race = new Race(((Game.runSeed() || 0) + (++this.raceN) * 977) % 100000 + 1, (gate && gate.kart) || this.kartNow ? { kart: true, len: KART.HONOUR ? KART.FIN : KART.LEN } : null); this.kartNow = false; if (R.kart) R.menu = true;
-    { const st = R.kart && typeof location !== 'undefined' && (location.search.match(/[?&]start=(tunnel|tour5|arch)\b/) || [])[1];      // ?zone=kart&start=tunnel: open just before the gate at the end of lap 3 (to test the tunnel without racing three laps); start=tour5: at the start of the last, all-glass lap
+    { const st = this.kartStart || (R.kart && typeof location !== 'undefined' && (location.search.match(/[?&]start=(tunnel|tour5|arch)\b/) || [])[1]); this.kartStart = null;      // ?zone=kart&start=tunnel: open just before the gate at the end of lap 3 (to test the tunnel without racing three laps); start=tour5: at the start of the last, all-glass lap
       if (st) { R.p.s = st === 'tunnel' ? KART.GATE_S - 300 : st === 'arch' ? KART.PORT_A - 180 : (KART.LAPS - 1) * KART.LAP + 5; R.p.lane = st === 'arch' ? 1 : -1; R.p.x = st === 'arch' ? RACE.LANE_M : -RACE.LANE_M;      /* (start=arch: the tunnel, in the right lane, 180 m before the particle portal's arch in the ship hall) */ R.t = 60; R.bots.forEach((b, i) => { b.s = R.p.s - 40 - i * 25; }); R.items = R.items.filter(it => it.s > R.p.s + 30 || it.s < R.p.s - 400); } } R.cd = 3.2; this.state = 'race'; this.riding = false; this.scooterHint = null; this.keys = {}; this.releaseTouch(); this.rl = this.rr = false;
     this.emit('start');
   }
