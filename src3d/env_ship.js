@@ -31,7 +31,13 @@ window.ENV3D = window.ENV3D || {};
     for (const s of [-1, 1]) { for (let q = 0; q < 4; q++) p.push(Kit.box(0.06, 0.1, 0.5, s * 0.98, 1.0 + q * 0.34, -L2 / 2 + 0.7 + q * (L2 - 1.4) / 3, q % 2 ? hv : '#ff1030', { glow: true })); p.push(Kit.box(0.5, 0.3, 0.5, s * 0.9, 0.2, L2 / 2 - 0.5, '#0a0a12'), Kit.box(0.5, 0.3, 0.5, s * 0.9, 0.2, -L2 / 2 + 0.5, '#0a0a12')); }
     p.push(Kit.box(1.5, 0.22, 0.1, 0, 1.0, -L2 / 2 - 0.02, '#ffffff', { glow: true }), Kit.box(1.5, 0.22, 0.1, 0, 1.0, L2 / 2 + 0.02, '#ff1030', { glow: true }));      // (white lights ahead, red lights behind)
     return Kit.merge(p); };
-  const props = { shFloor: floor(0) }; for (let v = 0; v < 4; v++) props['shBot' + v] = bot(v);
+  // THE KART WAITING IN THE TUBE (the user, 2026-11-29, option 2): the runner gets into it (Game: kartBoard), and the race starts with the player already in a kart, so the change of scene shows no change of vehicle.
+  const kartProp = () => { const p = [], cy = '#35e6ff', mg = '#ff3fd0';
+    p.push(Kit.box(2.0, 0.4, 3.4, 0, 0.25, 0, '#12121c'), Kit.box(1.6, 0.5, 2.0, 0, 0.65, 0.3, '#1d1d34'), Kit.box(1.2, 0.5, 0.9, 0, 1.1, 0.6, '#0a0a14'), Kit.box(2.1, 0.12, 3.5, 0, 0.18, 0, cy, { glow: true }), Kit.box(1.8, 0.1, 0.2, 0, 0.85, -1.5, mg, { glow: true }), Kit.box(1.9, 0.5, 0.3, 0, 0.7, 1.7, '#ff1030', { glow: true }));
+    for (const sx of [-1, 1]) for (const sz of [-1.1, 1.1]) p.push(Kit.cyl(0.42, 0.42, 0.4, sx * 1.15, 0.42, sz, '#0a0a10', { seg: 14, rz: Math.PI / 2 }), Kit.cyl(0.3, 0.3, 0.42, sx * 1.16, 0.42, sz, mg, { seg: 14, rz: Math.PI / 2, glow: true }));
+    p.push(Kit.cyl(1.7, 1.7, 0.05, 0, 0.03, 0, cy, { seg: 24, glow: true }));
+    return Kit.merge(p); };
+  const props = { shKart: kartProp, shFloor: floor(0) }; for (let v = 0; v < 4; v++) props['shBot' + v] = bot(v);
   for (let i = 1; i <= TAPER; i++) props['shFloor' + i] = floor(i); for (let k = 0; k < 5; k++) { props['shMain' + k] = main(k); props['shCap' + k] = main(k, true, TAPER); for (let i = 1; i <= TAPER; i++) props['shMain' + k + '_' + i] = main(k, false, i); }
   const road = Object.assign({}, ENV3D.neon.road, { mark: '#ffffff', edge: '#35f0ff', asphalt: ['#0a1a3a', '#08142e'] });
   ENV3D.shipTunnel = Object.assign({}, ENV3D.neon, { indoor: true,
@@ -39,6 +45,7 @@ window.ENV3D = window.ENV3D || {};
     sky: { top: '#05060f', mid: '#0a0a24', horizon: '#14143a' }, sunDisc: { color: '#05060f', size: 1 }, sunGlow: 0, fog: { color: '#070820', near: 40, far: 260 }, hemi: { sky: '#8aa0ff', ground: '#301860', intensity: 2.0 }, sun: { color: '#bfd0ff', intensity: 1.0, position: [0, 9, 4] }, groundFar: '#05050f',
     layout(i) { const g = typeof window !== 'undefined' && window.__wf, w = g && g.world, P = w && w.pieceAt(i * 120 + 60), kk = P && P.id === 'shipTunnel' ? Math.round((i * 120 - P.z0) / 120) : -1; if (kk < 0) return [];
       const NS = P ? Math.round(P.seg.length / 120) : 0, last = P && kk === NS - 1, ti = P ? Math.max(0, Math.min(TAPER, kk - (NS - 1 - SH.tube - TAPER))) : 0, out = [{ prop: (ti > 0 ? 'shMain' + mod(kk, 5) + '_' + ti : 'shMain' + mod(kk, 5)), x: 0, dist: 6, solo: true, dy: -0.15 }, { prop: ti > 0 ? 'shFloor' + ti : 'shFloor', x: 0, dist: 6, solo: true, dy: -0.15 }], h = (a2, b2) => { const x = Math.sin(a2 * 127.1 + b2 * 311.7) * 43758.5453; return x - Math.floor(x); };
+      if (P && SH.kartSlot != null && kk === NS - 1 - SH.tube + SH.kartSlot) out.push({ prop: 'shKart', x: 0, dist: 6, solo: true, dy: -0.15 });
       if (kk > 2 && ti === 0) for (const sd of [-1, 1]) { const q = kk * 2 + (sd > 0 ? 1 : 0); if (h(q, 5) < SH.bots) out.push({ prop: 'shBot' + Math.floor(h(q, 7) * 4), x: sd * (9.5 + h(q, 9) * 5), dist: 1.5 + h(q, 11) * 9, solo: true, dy: -0.15 }); }      // (the robot servers: left ones come, right ones go)
       return out; },
   });
