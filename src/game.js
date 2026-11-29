@@ -640,7 +640,7 @@ class Game {
     }
     if (this.detour && p.z > this.detour.z1) { this.detour = null; w.extraLift = null; w.noRoad = null; if (w.extraOff) { w.extraOff = null; w.ver++; } }      // out of the tunnel: back on the neon street
     { const P = w.pieceAt(p.z); if (P && P.id === 'shipTunnel' && !P.raceGo && this.state === 'play' && p.z >= P.z1 - 1.2 * NEON_CORNER.SLOT) {      // THE SHIP TUNNEL leads to the KART CIRCUIT's lower zone (under Saturn): its tunnel in the right lane, towards the ship hall, the particle portal and the rings (the user, 2026-11-29)
-        P.raceGo = true; this.kartNow = true; this.kartStart = 'arch'; this.beginRace(null); const R = this.race; if (R && R.kart) { R.menu = false; R.intro = 0; R.cd = 1.2; this.fadeIn = 1; /* (a quick fade in from the dark hides the hand-over) */ this.banner = { t: 2.4, text: 'SOUS SATURNE' }; } } }
+        P.raceGo = true; this.kartNow = true; this.kartStart = 'arch'; this.beginRace(null); const R = this.race; if (R && R.kart) { R.menu = false; R.intro = 0; R.cd = 1.2; this.banner = { t: 2.4, text: 'SOUS SATURNE' }; } } }
     this.steer(dt);
     { const P = w.pieceAt(p.z), PA = typeof NEON_CORNER === 'object' && NEON_CORNER.PALACE;      // THE PALACE RUN: the road is a void, only the start pad, the spiral platforms and the end island hold the runner: grounded over the void for 0.08 s = a fall
       if (P && P.seg && P.seg.voidRoad && PA && !P.coinsDone) { P.coinsDone = true; for (const d of PA.discs()) for (let c = 0; c < PA.coins; c++) w.items.push({ kind: 'coin', z: P.z0 + d.z + (c - (PA.coins - 1) / 2) * 35, x: d.lane, h: 12, tag: 'palace' }); }      // (3 coins on each platform)
