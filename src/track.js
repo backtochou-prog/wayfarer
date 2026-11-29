@@ -196,6 +196,8 @@ const NEON_CORNER = {
   ARCH: { X: -232, Z0: 260, Z1: 440 },
   // THE METRO LINK TUNNEL (the user, 2026-11-28; src3d/env_link.js): from the station's exit S1 to the arch tunnel: 18 m wide, a rail on the left and the player's reserved track on the right; the last `widen` slots it grows
   // vaster and ends in two openings: RIGHT = the arch tunnel (the Palace), LEFT (leftPortal: x range, m) = the rail's own tunnel. railX / railEnd: where the rail runs (m left of the road) and where it ends; barrierX: the barrier.
+  // THE SHIP TUNNEL (the exit B, S2): the kart circuit's ship hall tunnel, lengthened (the segment's length): A half-width, B height (m). Its end leads (for now) on to the sequence, the new game comes later.
+  SHIP: { A: 20, B: 16 },
   LINK: { slots: 24, widen: 10, extraL: 26, extraR: 3, extraH: 4, railX: 12.6, railEnd: 28, barrierX: 7.6, leftPortal: [-29, -19] },
   // THE PALACE RUN (the user, 2026-11-28, a blueprint "NEO METROPOLIS RUN - LEVEL BLUEPRINT" and a picture: 800 m, a 60 m wide path over a 200 m VOID, 12 m spiral platforms 1.5 m high that must be jumped from one to the next,
   // red and cyan neon borders, the Arab palace at the end; falling in the void kills). The new game branched at the end of the arch tunnel (STATION.exits.S1). Everything is here: L (m), W (m), the disc (D diameter,
@@ -223,9 +225,9 @@ const NEON_CORNER = {
     exitX: { S1: -123, S2: -71, S3: 71, S4: 123 },      // (the user's picture of the wall, 2026-11-29: SORTIE A, B | the terrace and the METRO sign | SORTIE C, D; A and C on foot (arrow), B and D by car; A..D = S1..S4)
     letters: { S1: 'A', S2: 'B', S3: 'C', S4: 'D' }, icons: { S1: 'up', S2: 'car', S3: 'up', S4: 'car' },
          // (across the far wall, metres from the middle: S3, the built one, is in front of the runner's road)      // (the user's red lines: where each exit leaves the 300 m station, metres across from its middle, + right; the hall draws a door at that place, along its right wall)
-    exitName: { S1: 'tour ronde', S3: 'ville souterraine' }, defaultExit: 'S3',      // (the exit taken when no door is chosen: the end of the hall)
+    exitName: { S1: 'tour ronde', S2: 'tunnel du vaisseau', S3: 'ville souterraine' }, defaultExit: 'S3',      // (the exit taken when no door is chosen: the end of the hall)
     doorSlot(x) { return Math.round(this.L / 12) - 1; },
-    exits: { S1: [{ seg: 'metroLink' }, { seg: 'archTunnel' }, { seg: 'palaceRun' }], S2: null, S3: [{ seg: 'underRoad' }, { seg: 'underCity' }, { seg: 'underClimb' }], S4: null }, exitTo: { A10: 'S3', L1: 'S3', A6: 'S3', A19: 'S3', A17: 'S3' },
+    exits: { S1: [{ seg: 'metroLink' }, { seg: 'archTunnel' }, { seg: 'palaceRun' }], S2: [{ seg: 'shipTunnel' }], S3: [{ seg: 'underRoad' }, { seg: 'underCity' }, { seg: 'underClimb' }], S4: null }, exitTo: { A10: 'S3', L1: 'S3', A6: 'S3', A19: 'S3', A17: 'S3' },
     route(from, before) { const x = this.exitTo[from] || 'S3', ex = this.exits[x] || this.exits.S3; return (before || []).concat([{ seg: 'metroStation', entrance: this.links[from] || 'E2' }], ex); } },      // (the arch tunnel under the left round quarter: metres right of the district's avenue, metres along it)
   LIFT_F0: 4, LIFT_F1: 350 / 12, LIFT_X: 232, LIFT_STOP: 12.5,
   liftM(f) { const r = 0.12, s = 1 / (1 - r), t = (f - this.LIFT_F0) / (this.LIFT_F1 - this.LIFT_F0), L = this.BIKE_DX + this.BIKE_G;
@@ -402,6 +404,8 @@ const TRACK = {
     palaceRun: { name: 'PALAIS ARABE', biome: 'palace', noPortal: true, voidRoad: true, length: 9600, curve: 0, first: 400, spacing: 400, district: 300, opening: true, stay: true, calmStart: true, patterns: ['line'] },
     // THE METRO LINK (NEON_CORNER.LINK): the vast tunnel between the station's exit S1 and the arch tunnel
     metroLink: { name: 'TUNNEL DE MÉTRO', biome: 'metroLink', noPortal: true, length: 2880, curve: 0, first: 300, spacing: 210, district: 300, opening: true, stay: true, calmStart: true, patterns: ['line', 'hurdle', 'crateJump', 'slideGate', 'trailR', 'dodgeL', 'zig'] },
+    // THE SHIP TUNNEL (NEON_CORNER.SHIP; src3d/env_ship.js): exit B of the station, 420 m, like the metro tunnel + arch tunnel of exit A
+    shipTunnel: { name: 'TUNNEL DU VAISSEAU', biome: 'shipTunnel', noPortal: true, length: 4200, curve: 0, first: 300, spacing: 210, district: 300, opening: true, stay: true, calmStart: true, patterns: ['line', 'hurdle', 'crateJump', 'slideGate', 'trailR', 'dodgeL', 'zig'] },
     // THE PARKING between the shopping centre's gallery and the blueprint tunnel (the user, 2026-11-26: "un grand parking ... pour que la route goudronnee commence depuis le parking"): a big underground car park, 400 m.
     mallParking: { name: 'PARKING', biome: 'mallPark', noPortal: true, length: 4000, curve: 0, first: 300, spacing: 210, district: 600, opening: true, stay: true, calmStart: true,
                    patterns: ['line', 'hurdle', 'crateJump', 'slideGate', 'trailR', 'dodgeL', 'zig'] },
