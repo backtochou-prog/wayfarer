@@ -39,6 +39,7 @@ class Renderer {
 
   // the race zone's HUD: two progress bars (the player in turquoise, the robot in red), the gap, the speed, the boost or brake, the rare tokens, the countdown and the result
   drawRaceHud(g) {
+    if (g.race && g.race.venue) return;      // (the venue only: no race HUD, no bars, no place, no countdown)
     const R = g.race, p = R.p, ctx = this.ctx, x0 = 80, w = 160, gap = R.gap(), kmh = Math.round(p.speed * 3.6);
     if (R.kart) this.holo(x0 - 30, 3, w + 36, 25, g.time, 4, true); else { ctx.fillStyle = 'rgba(8,4,16,0.72)'; ctx.fillRect(x0 - 4, 3, w + 8, 27); }      // (the kart: the gauges in the holographic panel)
     const bh = R.kart ? 2 : 5, bar = (frac, y, col) => { y += R.kart ? 1 : 0; ctx.fillStyle = R.kart ? 'rgba(4,30,44,0.3)' : '#1a1030'; ctx.fillRect(x0, y, w, bh); ctx.fillStyle = col; ctx.fillRect(x0, y, Math.round(w * Math.max(0, Math.min(1, frac))), bh); ctx.fillStyle = '#fff'; ctx.fillRect(x0 + Math.round(w * Math.max(0, Math.min(1, frac))) - 1, y - 1, R.kart ? 1 : 2, bh + 2); };
