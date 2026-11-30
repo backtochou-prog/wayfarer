@@ -545,7 +545,11 @@ class Renderer3D {
            // (THE WALK and ART CITY's BIKE LANE: the runner stands ON the dirt, the paving, the sand and the lane's strip, not sunk in them)
       this._wkH = (this._wkH || 0) + ((g.onDiscH || 0) + h - (this._wkH || 0)) * Math.min(1, dt * 8); if (Math.abs(this._wkH - h) < 0.002) this._wkH = h; }
     const lift = (SC ? 0.85 * Math.max(0, Math.min(1, ((p.x + pb.off) * U.X - 6.6) / 0.8)) : 0) + this._wkH - (g.state === 'over' && g.killer && g.killer.kind === 'void' ? Math.min(90, g.overT * g.overT * 70) : 0);       // in the cutscene the runner steps up onto the platform (0.85 m); in the void (the palace run) the runner falls
-    this.runner.group.position.set(relX, p.jy * U.Y + lift + (g.grind ? g.grindY : 0), 0); this.runner.group.visible = !(SC && SC.boarded) && !g.kartBoard;
+    this.runner.group.position.set(relX, p.jy * U.Y + lift + (g.grind ? g.grindY : 0), 0); this.runner.group.visible = !(SC && SC.boarded);
+    if (g.kartRide && typeof HoverVehicle !== 'undefined' && typeof VEH_PHOTOS !== 'undefined') {      // THE HOVER VEHICLE of the kart circuit under the runner (the same vehicle, so the change to the race shows no change of vehicle)
+      if (!this.rideVeh) { const S = HoverVehicle.buildPhoto.SIZE, hv = HoverVehicle.buildPhoto(THREE, { ground: -(0.25 + 0.5 * S) / S }); hv.group.position.y = 0.25 + 0.5 * S; const holder = new THREE.Group(); holder.add(hv.group); this.scene.add(holder); this.rideVeh = { hv, holder, S }; }
+      const RV = this.rideVeh; RV.holder.visible = true; RV.holder.position.set(relX, (g.state === 'play' ? p.jy * U.Y : 0) + this._wkH, 0); RV.hv.update(g.time); this.runner.group.position.y += 0.25 + 0.7 * RV.S;
+    } else if (this.rideVeh) this.rideVeh.holder.visible = false;
     // THE VORTEX ABSORBS THE RUNNER (a crate ended the run): for 0.8 s the runner is pulled to the middle of the disc, turning faster and faster, shrinking, sinking into the spiral (the disc is solid, so the part below its
     // top is hidden: it goes down the hole); the disc spins up and its funnel swells. Absorbing means `absK` > 0; otherwise the runner is as ever.
     let absK = 0, absSpin = 0, absAt = null; this.items.absorbing = null;
