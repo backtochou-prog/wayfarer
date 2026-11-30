@@ -1,0 +1,18 @@
+// THE SPIRAL TUBE (the user, 2026-12-01: after the rings of Saturn, "un tunnel spirale en montant", a TUBE, 300 m, the picture of thin neon lines on the wall, the player on the anti-gravity vehicle; the obstacles
+// and the commands come at the second tunnel: "attendre"). A round tube whose wall carries the picture and TURNS round the axis (the lines spin), a glowing floor strip, rings of light. Numbers: NEON_CORNER.SPIRAL.
+window.ENV3D = window.ENV3D || {};
+(function () {
+  if (!ENV3D.neon || typeof NEON_CORNER === 'undefined' || !NEON_CORNER.SPIRAL) return;
+  const SP = NEON_CORNER.SPIRAL, LL = 12.2, R = SP.R, CY = SP.cy, mod = (a, n) => ((a % n) + n) % n;
+  let mat = null; const wall = () => { if (mat) return mat; mat = new THREE.MeshBasicMaterial({ color: 0x8890a0, side: THREE.BackSide, fog: true }); if (window.SPIRAL_PIC) new THREE.TextureLoader().load(window.SPIRAL_PIC, t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(SP.wrapU, SP.wrapV); mat.map = t; mat.color.set(0xffffff); mat.needsUpdate = true; SP.tex = t; }); return mat; };
+  if (typeof setInterval !== 'undefined') setInterval(() => { if (SP.tex) { SP.tex.offset.x = (SP.tex.offset.x + SP.spin * 0.016) % 1; } }, 16);      // (the wall turns round the tube: the lines spin)
+  const tube = k => () => { const p = [Kit.box(0.1, 0.1, 0.1, 0, -60, 0, '#05060c')];      // (no track: the player rides the vehicle inside the tube)
+    for (let q = 0; q < 36; q++) { const a = q / 36 * Math.PI * 2, x = (R - 0.3) * Math.cos(a), y = CY + (R - 0.3) * Math.sin(a); if (y < 0.4) continue; if (k % 2 === 0) p.push(Kit.box(0.16, 0.16, 0.16, x, y, -LL / 2 + 0.1, q % 3 === 0 ? '#35e6ff' : q % 3 === 1 ? '#ff3fd0' : '#b8ff30', { glow: true })); }
+    return { merged: Kit.merge(p), sprite: new THREE.CylinderGeometry(R, R, LL, 48, 1, true).rotateX(Math.PI / 2).translate(0, CY, 0), material: wall }; };
+  let omat = null; const obstMat = () => { if (omat) return omat; omat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide, depthWrite: false }); if (window.SPIRAL_OBST) new THREE.TextureLoader().load(window.SPIRAL_OBST, t => { t.colorSpace = THREE.SRGBColorSpace; omat.map = t; omat.needsUpdate = true; }); return omat; };
+  const obst = () => { const w = SP.size, h = w / (window.SPIRAL_OBST_AR || 1); return { merged: Kit.merge([Kit.box(0.1, 0.1, 0.1, 0, -60, 0, '#ff3fd0')]), sprite: new THREE.PlaneGeometry(w, h).translate(0, h / 2 + 0.1, 0), material: obstMat }; };
+  const props = { spObst: obst }; for (let k = 0; k < 2; k++) props['spTube' + k] = tube(k);
+  ENV3D.spiralTube = Object.assign({}, ENV3D.neon, { indoor: true, name: 'TUNNEL SPIRALE', entrance: null, props: Object.assign({}, ENV3D.neon.props, props), road: Object.assign({}, ENV3D.neon.road, { mark: '#ffffff', edge: '#35e6ff', asphalt: ['#070c18', '#050912'] }),
+    sky: { top: '#02030a', mid: '#05060f', horizon: '#080a1a' }, sunDisc: { color: '#02030a', size: 1 }, sunGlow: 0, fog: { color: '#03040a', near: 60, far: 320 }, hemi: { sky: '#a0b0ff', ground: '#202040', intensity: 2.0 }, sun: { color: '#bfd0ff', intensity: 1.0, position: [0, 9, 4] }, groundFar: '#02030a',
+    layout(i) { const g = typeof window !== 'undefined' && window.__wf, w = g && g.world, P = w && w.pieceAt(i * 120 + 60); if (!(P && P.id === 'spiralTube')) return []; const kk = Math.round((i * 120 - P.z0) / 120), out = [{ prop: 'spTube' + mod(i, 2), x: 0, dist: 6, solo: true, dy: -0.15 }]; for (const o of SP.obs()) if (Math.floor(o.z / 120) === kk) out.push({ prop: 'spObst', x: o.lane * 2.2, dist: (o.z % 120) / 10, solo: true, dy: -0.15 }); return out; } });
+})();

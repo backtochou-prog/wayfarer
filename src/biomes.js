@@ -101,6 +101,7 @@ BIOMES.metroStation = Object.assign({}, BIOMES.neon, { name: 'STATION MÉTRO' })
 BIOMES.palace = Object.assign({}, BIOMES.neon, { name: 'PALAIS ARABE' });      // (ENV3D.palace: the red sunset over the void)
 BIOMES.metroLink = Object.assign({}, BIOMES.neon, { name: 'TUNNEL DE MÉTRO' });      // (ENV3D.metroLink)
 BIOMES.shipTunnel = Object.assign({}, BIOMES.neon, { name: 'TUNNEL DU VAISSEAU' });      // (ENV3D.shipTunnel)
+BIOMES.spiralTube = Object.assign({}, BIOMES.neon, { name: 'TUNNEL SPIRALE' });      // (ENV3D.spiralTube)
 BIOMES.mallPark = Object.assign({}, BIOMES.neon, { name: 'PARKING', atmo: 'neon' });
 BIOMES.underClimb = Object.assign({}, BIOMES.neon, { name: 'THE CLIMB', atmo: 'under' });      // (the climb is the blueprint tunnel too: its warm atmosphere)      // (the underground road and city: the neon night's atmosphere, no sky)
 BIOMES.underCity = Object.assign({}, BIOMES.neon, { name: 'UNDERGROUND CITY', atmo: 'neon' });
