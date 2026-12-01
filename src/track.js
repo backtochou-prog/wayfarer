@@ -411,7 +411,8 @@ const TRACK = {
     // THE SHIP TUNNEL (NEON_CORNER.SHIP; src3d/env_ship.js): exit B of the station, 420 m, like the metro tunnel + arch tunnel of exit A
     shipTunnel: { name: 'TUNNEL DU VAISSEAU', biome: 'shipTunnel', noPortal: true, length: 8400, curve: 0, first: 300, spacing: 210, district: 300, opening: true, stay: true, calmStart: true, patterns: ['line', 'hurdle', 'crateJump', 'slideGate', 'trailR', 'dodgeL', 'zig'] },
     // THE SPIRAL TUBE (NEON_CORNER.SPIRAL): 300 m, the anti-gravity vehicle, the picture turning on the wall
-    spiralTube: { name: 'TUNNEL SPIRALE', biome: 'spiralTube', noPortal: true, hideRoad: true, length: 3000, curve: 0, first: 300, spacing: 100000, district: 300, opening: true, stay: true, calmStart: true, patterns: ['line'] },
+    spiralTube: { name: 'TUNNEL SPIRALE', biome: 'spiralTube', noPortal: true, hideRoad: true, grade: -0.2,      // (it CLIMBS: the user, 2026-12-01, "horizontal et montant": a negative grade rises 20 m per 100 m)
+    length: 3000, curve: 0, first: 300, spacing: 100000, district: 300, opening: true, stay: true, calmStart: true, patterns: ['line'] },
     // THE PARKING between the shopping centre's gallery and the blueprint tunnel (the user, 2026-11-26: "un grand parking ... pour que la route goudronnee commence depuis le parking"): a big underground car park, 400 m.
     mallParking: { name: 'PARKING', biome: 'mallPark', noPortal: true, length: 4000, curve: 0, first: 300, spacing: 210, district: 600, opening: true, stay: true, calmStart: true,
                    patterns: ['line', 'hurdle', 'crateJump', 'slideGate', 'trailR', 'dodgeL', 'zig'] },
