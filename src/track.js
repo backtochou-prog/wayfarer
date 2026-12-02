@@ -224,7 +224,7 @@ const NEON_CORNER = {
     // E1: S1 or S2 · E2: S2 or S3 · E3: S3 or S4 · E4: S3 or S4. Edit `reach` to change it; an exit that is not built yet (exits[x] null) is ignored and the road (S3) is taken.
     _xl(xm) { return xm * (0.62 / 2.2); },      // (metres across -> lateral units)
     reach: { E1: { left: 'S1', right: 'S2' }, E2: { left: 'S2', right: 'S3' }, E3: { left: 'S3', right: 'S4' }, E4: { left: 'S3', right: 'S4' } },
-    links: { A10: 'E2', L1: 'E2', A6: 'E1', A19: 'E3', A17: 'E4', A4: 'E3', A11: 'E4', A12: 'E4' },
+    links: { A10: 'E2', L1: 'E2', A6: 'E1', A19: 'E3', A17: 'E4', A4: 'E3', A5: 'E3', A11: 'E4', A12: 'E4' },
     showDoors: true,      // (2026-11-28, the user: "efface les 4 sorties": the doors are not drawn; their places (exitX) and their routes (exits) are kept)
     exitX: { S1: -123, S2: -71, S3: 71, S4: 123 },      // (the user's picture of the wall, 2026-11-29: SORTIE A, B | the terrace and the METRO sign | SORTIE C, D; A and C on foot (arrow), B and D by car; A..D = S1..S4)
     entranceX: { E1: -123, E2: -71, E3: 71, E4: 123 }, entranceName: { E1: 'tunnel de la spirale', E2: 'descente / ascenseur', E3: 'rampe de verre', E4: 'rampe de verre' },      // (the near wall, 2026-12-02: the 4 entrances, like the exits on the far wall)
