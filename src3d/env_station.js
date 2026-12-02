@@ -14,9 +14,11 @@ window.ENV3D = window.ENV3D || {};
     g(2, C.A, 'LIGNE A', 'Direction Centre-Ville', 6); g(514, C.B, 'LIGNE B', 'Direction Aéroport', 6); const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; return (sign.m = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })); };
   const tree = (p, x, z, r, k) => { p.push(Kit.cyl(r * 0.1, r * 0.16, r * 1.3, x, 0.9, z, C.trunk), Kit.ico(r * 0.62, x, 0.9 + r * 1.75, z, C.plant)); };
   const hall = (k, role) => () => { const p = [], sp = [];
-    p.push(Kit.box(ST.W + 4, 0.1, LL, 0, -0.12, 0, C.floor), Kit.box(ST.W + 4, 0.6, LL, 0, ST.H, 0, C.ceil));
+    p.push(Kit.box(ST.W + 4, 0.1, LL, 0, -0.12, 0, C.floor), Kit.box(ST.W + 4 - 2 * ST.curve, 0.6, LL, 0, ST.H, 0, C.ceil));
     p.push(Kit.box(10, 0.05, LL, 0, -0.03, 0, C.road)); for (const s of [-1, 1]) p.push(Kit.box(0.14, 0.04, LL, s * 4.8, 0.0, 0, C.A, { glow: true })); for (let z = -4.5; z < 6; z += 6) p.push(Kit.box(0.16, 0.03, 3, 0, 0.01, z, C.white, { glow: true }));
-    for (const s of [-1, 1]) { p.push(Kit.box(2, ST.H, LL, s * (half + 1), 0, 0, C.wall));                                  // the side walls, with lit slits and the balcony's shop fronts
+    for (const s of [-1, 1]) { const CV = ST.curve, NQ = 10; for (let q = 0; q < NQ; q++) { const t0 = q / NQ * Math.PI / 2, t1 = (q + 1) / NQ * Math.PI / 2, x0 = half - CV * (1 - Math.cos(t0)), y0 = ST.H - CV * (1 - Math.sin(t0)) - 0 + 0, x1 = half - CV * (1 - Math.cos(t1)), y1 = ST.H - CV * (1 - Math.sin(t1)); const xa = half + 1 - CV + CV * Math.sin(t0), ya = ST.H - CV + CV * Math.cos(t0), xb = half + 1 - CV + CV * Math.sin(t1), yb = ST.H - CV + CV * Math.cos(t1);
+        p.push(Kit.box(Math.hypot(xb - xa, yb - ya) * 1.08, 0.7, LL, s * (xa + xb) / 2, (ya + yb) / 2, 0, C.wall, { rz: s * Math.atan2(yb - ya, xb - xa) })); }      // THE CURVED CORNER (the user, 2026-12-02: "courbe tous les murs"): the wall rounds over into the ceiling over STATION.curve metres
+      p.push(Kit.box(2, ST.H - ST.curve, LL, s * (half + 1), 0, 0, C.wall));                                  // the side walls, with lit slits and the balcony's shop fronts
       for (const y of [5, 11, 17, 23]) p.push(Kit.box(0.3, 1.4, LL * 0.8, s * (half - 0.1), y, 0, C.warm, { glow: true }));
       p.push(Kit.box(14, 0.5, LL, s * (half - 8), 9, 0, C.metal), Kit.box(0.12, 0.12, LL, s * (half - 15), 10.2, 0, s < 0 ? C.A : C.B, { glow: true }), Kit.box(0.1, 1.0, LL, s * (half - 15), 9.5, 0, C.metal2));
       for (const z of [-3.5, 3.5]) p.push(Kit.box(0.3, 3.4, 4.6, s * (half - 1.1), 9.5, z, [C.A, C.B, C.yel, '#9dff7a'][Math.floor(hr(k + z, s) * 4)], { glow: true }));

@@ -247,7 +247,7 @@ class Game {
   // cached layout of the biome at that slot), single road only, the biome well in.
   bikeLane(z) {
     const w = this.world; if (!this.r || !this.r.layoutFor) return null; const bands = w.bandsAt(z); if (bands.length !== 1) return null; const b = bands[0];
-    { const L = this._stLine; if (L && z >= L.zA - 1 && z < L.zw) { const U = 2.2 / 0.62, t = Math.max(0, Math.min(1, (z - L.zA) / (L.zE - L.zA))), e = t * t * (3 - 2 * t); return { edge: -1e9, c: (b.lo + b.hi) / 2 + L.xd * e / U, entry: false, any: true, walk: true }; } }      // (THE STATION's EXIT LINE: from the road to the chosen door)
+    { const L = this._stLine; if (L && z >= L.zA - 1 && z < L.zw) { const U = 2.2 / 0.62, t = Math.max(0, Math.min(1, (z - L.zA) / (L.zE - L.zA))), e = t * t * (3 - 2 * t); return { edge: -1e9, c: (b.lo + b.hi) / 2 + L.xd * (L.mode === 'in' ? 1 - e : e) / U, entry: false, any: true, walk: true }; } }      // (THE STATION's EXIT LINE: from the road to the chosen door)
     if (this.detour && !this.detour.up && typeof NEON_CORNER !== 'undefined' && NEON_CORNER.bikeEntry) { const C = NEON_CORNER, rf = (z - this.detour.z0) / C.SLOT - C.STREET - C.TUNNEL, r = Math.floor(rf), qf = rf - C.ART, U = 2.2 / 0.62;      // ART CITY's bike lane (NEON_CORNER.bikeM): open to everyone, on foot too
       if (this.detour.land) return null;
       if (this.detour.liftT && C.liftM && this.detour.dist && z >= this.detour.zS) return { edge: b.hi - 0.12, c: (b.lo + b.hi) / 2 + C.liftM(Math.max(C.LIFT_F0, (z - this.detour.zS) / C.SLOT)) / U, entry: false, any: true, walk: true };      // THE LIFT TRACK (NEON_CORNER.liftM): from the district's lane to the first right quarter's lift
@@ -550,6 +550,10 @@ class Game {
       if (on && p.z < zW) { if (!this.detour.hintW) { this.detour.hintW = true; this.banner = { t: 2.4, text: 'DIRT TRACK: PRESS RIGHT' }; }
         if (this.keys.right || this.tright) this.detour.wantW = true; else if (this.keys.left || this.tleft) this.detour.wantW = false; }
       if (prevZ < zW && p.z >= zW) { this.detour.askedW = true; if (this.detour.wantW && on) { this.detour.walk = true; this.banner = { t: 2, text: 'THE WALK' }; this.emit('corner'); } }
+    }
+    { const P = typeof NEON_CORNER === 'object' && NEON_CORNER.STATION && !this.ride ? w.pieceAt(p.z) : null;      // THE STATION's FOUR ENTRANCES (STATION.entranceX): the route arrives through its own door and the road leads from there to the middle of the hall
+      if (P && P.id === 'metroStation' && !P.entered && P.entrance && NEON_CORNER.STATION.entranceX[P.entrance] != null && p.z >= P.z0) { const ST = NEON_CORNER.STATION, C = NEON_CORNER, xd = ST.entranceX[P.entrance]; P.entered = true; p.x = xd / (2.2 / 0.62); this.camRel = p.x * 0.5; this.carryC = w.playerBand(p.z, p.x).c; this.onLane = true; this.laneEase = 0.2; this._stLine = { mode: 'in', zA: P.z0, zE: P.z0 + 4 * C.SLOT, zw: P.z0 + 4 * C.SLOT, xd }; this.banner = { t: 2, text: 'ENTRÉE ' + P.entrance.slice(1) }; }
+      if (this._stLine && this._stLine.mode === 'in' && P && P.id === 'metroStation' && p.z >= this._stLine.zE) this._stLine = null;
     }
     { const P = typeof NEON_CORNER === 'object' && NEON_CORNER.STATION && !this.ride ? w.pieceAt(p.z) : null;      // THE STATION's FOUR EXITS, each a REAL PASSAGE (NEON_CORNER.STATION.exitX / reach / exits): in the last slots before the far wall the runner is taken along a line to the door of the chosen exit (LEFT / RIGHT held, STATION.reach of its entrance; nothing held: the first built exit it can reach), goes in, and the road goes on from that door
       if (P && P.id === 'metroStation' && !P.exitDone) { const ST = NEON_CORNER.STATION, C = NEON_CORNER, NH = Math.round(ST.L / 12), zw = P.z0 + NH * C.SLOT, zA = zw - 9 * C.SLOT, R = ST.reach[P.entrance || 'E2'] || {}, built = x => x && ST.exits[x];

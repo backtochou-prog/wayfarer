@@ -213,7 +213,7 @@ const NEON_CORNER = {
   // (Z0..Z0+W along the circuit's axis, centred on the district's gate: the user's red box O4); the platforms (x: centre across, w: width, line); the slots of the hall that are the atrium, the escalators and the
   // signs; its 4 ENTRANCES (E1 left arch, E2 right arch, E3 left escalator, E4 right escalator) and 4 EXITS (S1 .. S4, towards the north); `links`: which route comes in by which entrance; `exits`: the segments
   // that follow each exit (null: not built yet, the exit S3 is used). To re-route, edit `links` / `exits`; to resize, edit L / W / H.
-  STATION: { L: 160, W: 300, H: 35, Z0: 1432, colors: {},      // (2026-11-29, the user: the 4 exits FACE the runner: the hall is crossed along its 160 m, 300 m wide, the 4 exits side by side in the far wall)
+  STATION: { L: 160, W: 300, H: 35, Z0: 1432, colors: {}, curve: 14,      // (2026-11-29, the user: the 4 exits FACE the runner: the hall is crossed along its 160 m, 300 m wide, the 4 exits side by side in the far wall)
     platforms: [{ x: -22, w: 8, line: 'A' }, { x: -40, w: 8, line: 'A' }, { x: 22, w: 8, line: 'B' }, { x: 40, w: 8, line: 'B' }],
     pic: { h: 24, y: 6 }, picSlots: [],      // (2026-11-28, the user: "enlever ces images partout": none hung; the list is kept to hang some again: [[slot, side], ...])
          // (the user's picture of the hall, hung on the walls: its height in metres, its foot, and the slots/sides where it hangs)
