@@ -226,6 +226,7 @@ const NEON_CORNER = {
     reach: { E1: { left: 'S1', right: 'S2' }, E2: { left: 'S2', right: 'S3' }, E3: { left: 'S3', right: 'S4' }, E4: { left: 'S3', right: 'S4' } },
     links: { A10: 'E2', L1: 'E2', A6: 'E1', A19: 'E3', A17: 'E4', A4: 'E3', A5: 'E3', A11: 'E4', A12: 'E4' },
     straight: { E3: 'S3' }, shift(e) { return e && this.straight[e] ? -this.entranceX[e] : 0; },      // (the user, 2026-12-02: "E3 avec S3, eliminer autre deviation pour le moment": an entrance listed here crosses the hall in a STRAIGHT line to its exit; the hall is drawn shifted so that this door stands on the arriving road, no choice of exit. Remove the entry to get the choice (reach) back)
+    tile: { cols: ['#0b0b10', '#131320'], W: 60, rampW: 60 },      // (the avenue's tiled floor carried on down the car park's ramp and across the hall to S3, over the road and around it; null: the asphalt and the glass deck again)
     showDoors: true,      // (2026-11-28, the user: "efface les 4 sorties": the doors are not drawn; their places (exitX) and their routes (exits) are kept)
     exitX: { S1: -123, S2: -71, S3: 71, S4: 123 },      // (the user's picture of the wall, 2026-11-29: SORTIE A, B | the terrace and the METRO sign | SORTIE C, D; A and C on foot (arrow), B and D by car; A..D = S1..S4)
     entranceX: { E1: -123, E2: -71, E3: 71, E4: 123 }, entranceName: { E1: 'tunnel de la spirale', E2: 'descente / ascenseur', E3: 'rampe de verre', E4: 'rampe de verre' },      // (the near wall, 2026-12-02: the 4 entrances, like the exits on the far wall)
