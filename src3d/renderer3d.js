@@ -234,7 +234,8 @@ class Renderer3D {
   parkRaise(g, z) { const NC = typeof NEON_CORNER !== 'undefined' ? NEON_CORNER : null; if (!NC || !NC.STATION) return 0; const ST = NC.STATION, P = g.world.pieceAt(z), d = g.detour;
     if (P && P.id === 'metroStation') return ST.tile && ST.straight[P.entrance] ? 0.19 : 0; if (!d || !d.park || d.side || d.glass || !P || P.id !== 'neonRun') return 0;
     const qf = (z - d.z0) / NC.SLOT - (NC.STREET + NC.TUNNEL + NC.ART), r0 = NC.DIVE + NC.PARK; return qf < -3 ? 0 : qf < 0 ? 0.205 : qf < NC.DIVE ? 0 : qf < r0 ? 0.15 : d.stPit && z >= d.stPit.z0 ? 0.205 : d.stPit || qf < NC.CANYON + NC.DOWN ? 0.19 : 0; }      // (the tiled ramp is tilted: its tiles are within 5 cm of this along it)
-  sideRaise(g, z) { const d = g.detour, NC = typeof NEON_CORNER !== 'undefined' ? NEON_CORNER : null; if (!d || !NC || !d.side || d.glass || !NC.sideM || d.mallJoin) return 0; const qf = (z - d.z0) / NC.SLOT - (NC.STREET + NC.TUNNEL + NC.ART); return qf > -NC.PIN && qf < NC.CANYON + NC.DOWN && NC.sideM(qf) > 1.5 ? 0.235 : 0; }
+  sideRaise(g, z) { const d = g.detour, NC = typeof NEON_CORNER !== 'undefined' ? NEON_CORNER : null; if (!d || !NC || !d.side || (d.glass && !d.land) || !NC.sideM || d.mallJoin) return 0; const qf = (z - d.z0) / NC.SLOT - (NC.STREET + NC.TUNNEL + NC.ART); if (d.land) return qf > -NC.PIN && qf < 74 ? 0.235 : 0;      // (THE NEW LAND's road, the user 2026-12-04: its asphalt prop stands 23.5 cm up like the side road's, wheels, feet and obstacles were sunk in it)
+    return qf > -NC.PIN && qf < NC.CANYON + NC.DOWN && NC.sideM(qf) > 1.5 ? 0.235 : 0; }
   layoutFor(envId, i) {
     const m = this.layouts[envId];
     let lay = m.get(i);

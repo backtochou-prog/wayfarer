@@ -525,7 +525,7 @@ const NeonAvenue = {
         // (the T up high: RC its line, RQ / RDK / RIS the roundabout's centre slot, deck and island radius, Y6 its height, TA / TB the two towers' first slot; `L` below: a slot of the LEFT arm)
         const RC = NC.G3BX, RQ = NC.G3RQ, RDK = 10.5, RIS = 3.2, Y6 = NC.G3H2 / 10, TA = NC.G3TA, TB = NC.G3TB, ZR = 6 - (RQ % 1) * 12;
         const inDisc = (qq, x) => Math.hypot((qq - RQ) * 12, x - RC) < RDK - 0.2, inHall = qq => (qq >= TA && qq < TA + 2) || (qq >= TB && qq < TB + 2);
-        const walk = (q, L) => () => { const n = 8, X = 1.75, LL = 12.25, WL = 2, parts = [], sk = [], Hm = f => L ? Y6 : Math.max(0.1, NC.glass3H(q + f) / 10), Wm = f => L ? RC : NC.glass3W(q + f);
+        const walk = (q, L, G) => () => { const n = 8, X = 1.75, LL = 12.25, WL = 2, parts = [], sk = [], Hm = f => L ? Y6 : Math.max(0.1, NC.glass3H(q + f) / 10), Wm = f => L ? RC : NC.glass3W(q + f);
           for (let a = 0; a < n; a++) { const f0 = a / n, f1 = (a + 1) / n, x0 = Wm(f0), x1 = Wm(f1), y0 = Hm(f0), y1 = Hm(f1), z0 = LL / 2 - f0 * LL, z1 = LL / 2 - f1 * LL, xm = (x0 + x1) / 2, ym = (y0 + y1) / 2, zm = (z0 + z1) / 2, bare = inDisc(q + (f0 + f1) / 2, xm) || inHall(q + (f0 + f1) / 2);
             if (L && (q + f0 >= RQ || q + f0 < TA + 0.25)) continue;
             if (!L && q + f0 >= NC.G3OUT) { const len = Math.hypot(x1 - x0, z1 - z0) + 0.06, ry = Math.atan2(x0 - x1, z0 - z1);                 // (out of the hall, on the ground: a strip of neon asphalt back to the circuit)
@@ -543,11 +543,15 @@ const NeonAvenue = {
             parts.push(Kit.box(2 * X, 0.04, 0.06, x0, y0 - 0.01, z0, '#9ff4ff', { glow: true, ry }));
             if (!L && q >= NC.G3T) for (const px of PX) if ((x0 - px) * (x1 - px) <= 0 && x0 !== x1) { const t = (x0 - px) / (x0 - x1), py = y0 + (y1 - y0) * t, pz = z0 + (z1 - z0) * t;      // (a tall leg on the way across)
               parts.push(Kit.box(1.0, py - 0.4, 1.0, px, 0, pz, C.pillar), Kit.box(4.2, 0.4, 1.4, px, py - 0.45, pz, C.pillar, { ry: Math.atan2(x0 - x1, z0 - z1) }), Kit.box(1.1, 0.12, 1.1, px, 1.2, pz, C.pink, { glow: true }), Kit.box(1.1, 0.12, 1.1, px, py - 1.2, pz, C.cyan, { glow: true })); }
-            if (a === n / 2 && y0 > 2.5 && !inHall(q) && ((q % 2 === 0 && (q < NC.G3T || q > NC.G3C + 1 || L)) || q > NC.G3D)) parts.push(Kit.box(1.0, y0 - 0.4, 1.0, x0, 0, z0, C.pillar), Kit.box(2 * X + 0.4, 0.4, 1.2, x0, y0 - 0.45, z0, C.pillar), Kit.box(1.1, 0.12, 1.1, x0, 1.2, z0, C.pink, { glow: true })); }
+            if (a === n / 2 && y0 > 2.5 && !inHall(q) && ((q % 2 === 0 && (q < NC.G3T || q > NC.G3C + 1 || L)) || q > NC.G3D)) {
+              if (G) for (const sx of [-5.6, 5.6]) parts.push(Kit.box(1.0, y0 - 0.4, 1.0, x0 + sx, 0, z0, C.pillar), Kit.box(1.1, 0.12, 1.1, x0 + sx, 1.2, z0, C.pink, { glow: true }));      // (THE NEW LAND's road runs under the ramp on its line, the user 2026-12-04: no pillar on the road, a portal: a leg each side of the road and a beam over it)
+              else parts.push(Kit.box(1.0, y0 - 0.4, 1.0, x0, 0, z0, C.pillar), Kit.box(1.1, 0.12, 1.1, x0, 1.2, z0, C.pink, { glow: true }));
+              parts.push(Kit.box(G ? 12.4 : 2 * X + 0.4, 0.4, 1.2, x0, y0 - 0.45, z0, C.pillar)); } }
           if (!L && q === A3) for (const s of [-1, 1]) parts.push(Kit.box(0.14, WL + 0.5, 0.14, NC.G3X + s * X, 0, LL / 2, C.cyan, { glow: true }));              // (its mouth: two lit posts, a bar over them)
           if (!L && q === A3) parts.push(Kit.box(2 * X + 0.14, 0.14, 0.14, NC.G3X, WL + 0.5, LL / 2, C.pink, { glow: true }));
           return tex(parts, sk, () => NeonAvenue.glassMaterial()); };
         for (let q = A3; q < B3; q++) props['sgWalk' + (q - A3)] = walk(q);
+        for (let q = A3; q < B3; q++) props['sgWalkG' + (q - A3)] = walk(q, false, true);                                                          // (the same, with a portal instead of the middle pillar: for the new land's road)
         for (let q = TA; q <= Math.floor(RQ); q++) props['sgWalkL' + q] = walk(q, true);                                                  // the T's LEFT arm, from the roundabout back to the left tower
         // THE SMALL GREEN ROUNDABOUT up high, where the ramp splits (the user): a round deck on a column, a glass parapet all round but at its three mouths, a green island (a tree, bushes,
         // flowers, a lamp), planters on the rim
@@ -793,7 +797,7 @@ const NeonAvenue = {
       if (NC.glassW && q >= NC.GQ && !(FAR && q >= NC.FQB)) o.push({ prop: 'sgRamp' + (q - NC.GQ), x: 0.001, dist: 6 });                                              // THE GLASS BRANCH, standing where it stands
       if (NC.glass2W && q >= NC.G2Q && !(FAR && q >= NC.FQC)) o.push({ prop: 'sgHigh' + (q - NC.G2Q), x: 0.001, dist: 6 });
       if (FAR) NeonAvenue.farRamps(o, q, true);
-      if (NC.glass3W && q >= NC.G3Q + 2 && props['sgWalk' + (q - NC.G3Q - 2)]) o.push({ prop: 'sgWalk' + (q - NC.G3Q - 2), x: 0.001, dist: 6 });      // THE WALLED RAMP of the back road, through the square tunnel
+      if (NC.glass3W && q >= NC.G3Q + 2 && props['sgWalk' + (q - NC.G3Q - 2)]) o.push({ prop: (land ? 'sgWalkG' : 'sgWalk') + (q - NC.G3Q - 2), x: 0.001, dist: 6 });      // THE WALLED RAMP of the back road, through the square tunnel
       if (NC.glass3W && q === NC.G3Q) o.push({ prop: 'sgWalkIn', x: 0.001, dist: 6 });
       if (NC.G3RQ && props.sgRound6) { const R = Math.floor(NC.G3RQ);                                                                              // THE T up high: its left arm, the roundabout, the two towers
         if (props['sgWalkL' + q]) o.push({ prop: 'sgWalkL' + q, x: 0.001, dist: 6 });
@@ -818,6 +822,7 @@ const NeonAvenue = {
       if (glass === 'N' && q >= NC.NQ + NC.NDN - 1 && q < NC.NEND + 1 && Math.abs(NC.sideM(q)) + Math.abs(NC.sideM(q + 1)) > 0.02) o.push({ prop: 'sdRoad', x: 0.001, dist: 6, dy: -0.012 - NC.nH(q + 0.5) / 10 });      // (THE GRAND TOUR: asphalt under the runner from the landing ramp's foot to where the side road joins)
       if (land) { const R = q < 63 && !((q >= NC.G3TA && q < NC.G3TA + 2) || (q >= NC.G3TB && q < NC.G3TB + 2)), L = q < 72; if (R || L) o.push({ prop: 'ldLand' + (R && L ? '' : L ? 'L' : 'R') + (q % 2 && (L || !R) ? 'B' : 'A'), x: 0.001, dist: 6 }); }      // THE NEW LAND's green beside its road
       if (q === 68) for (let i = o.length - 1; i >= 0; i--) if (o[i].prop === 'ftPlainB') o.splice(i, 1);      // (the user, a red mark on it: "enlever": the plain twin tower that stood ahead of the walled ramp, removed)
+      if (land) for (const p of o) if (TW.includes(p.prop) && p.x > 0 && p.x < 16) p.x = 16;      // (THE NEW LAND, the user 2026-12-04: the picture towers beside its road stood 7 to 9 m from its centre, one on the road's edge: none nearer than 16 m)
       for (const p of o) p.solo = true; return o; };
   }
   // THE HIGH LOOP's pieces (NeonAvenue.LOOP): the glass deck in its lengths (every piece the same from both ends: the renderer turns what stands on the left), and the glass lift of a station
