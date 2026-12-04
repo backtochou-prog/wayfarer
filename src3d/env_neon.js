@@ -113,7 +113,7 @@ window.ENV3D = window.ENV3D || {};
   const sideMerged = parts => ({ lit: mergeGeo(parts.map(([m, j]) => m.lit && m.lit.clone().applyMatrix4(SIDE(j)))), glow: mergeGeo(parts.map(([m, j]) => m.glow && m.glow.clone().applyMatrix4(SIDE(j)))) });
   // the tube of the underground tunnel on its slopes: the straight tube sheared so its floor follows the dive (dir -1) or the rise (dir 1), slot k of n (the prop is placed at the height of
   // the slot's middle, NEON_CORNER.lift)
-  const slopeTube = (u0, u1, k, n, dir, mk = tube) => { const t = mk(u0, u1), D = NEON_CORNER.DEPTH / 10, ee = x => x * x * (3 - 2 * x), L = 12.2;
+  const slopeTube = (u0, u1, k, n, dir, mk = tubeSq) => { const t = mk(u0, u1), D = NEON_CORNER.DEPTH / 10, ee = x => x * x * (3 - 2 * x), L = 12.2;
     const hy = z => { const f = (L / 2 - z) / L, a = (k + f) / n, b = (k + 0.5) / n; return dir < 0 ? -D * (ee(a) - ee(b)) : D * (ee(a) - ee(b)); };
     const shear = g => { if (!g) return; const P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setY(i, P.getY(i) + hy(P.getZ(i))); P.needsUpdate = true; g.computeBoundingSphere(); g.computeBoundingBox(); };
     shear(t.lit); shear(t.glow); return t; };
@@ -124,13 +124,19 @@ window.ENV3D = window.ENV3D || {};
   // frame of light at the slot's start and a lamp at the top. No painted picture inside any more. u0 / u1 (the old picture's window) are not used.
   const PILLAR = '#1c1f3a', SQ_W = 10.6, SQ_H = 6.4;
   const sqFrame = (z, col, parts, w = SQ_W, h = SQ_H, th = 0.18) => { parts.push(Kit.box(w, th, th, 0, h - th, z, col, { glow: true }), Kit.box(th, h, th, -w / 2 + th / 2, 0.3, z, col, { glow: true }), Kit.box(th, h, th, w / 2 - th / 2, 0.3, z, col, { glow: true })); };
-  const tube = (u0, u1, ringCol = N.green, L = 12.2) => { const p = [], t = 0.5;
+  const tubeSq = (u0, u1, ringCol = N.green, L = 12.2) => { const p = [], t = 0.5;
     p.push(Kit.box(t, SQ_H + t, L, -SQ_W / 2 - t / 2, 0, 0, PILLAR), Kit.box(t, SQ_H + t, L, SQ_W / 2 + t / 2, 0, 0, PILLAR), Kit.box(SQ_W + 2 * t, t, L, 0, SQ_H, 0, PILLAR));
     sqFrame(-L / 2 + 0.1, ringCol, p);
     p.push(Kit.box(2.4, 0.12, 0.6, 0, SQ_H - 0.12, 0, N.warm, { glow: true }));
     return Kit.merge(p); };
+  // one slot (12.2 m) of the round tunnel: dark shell, the picture inside from u0 to u1, a green ring of light at the slot's start, a lamp at the top
+  const tube = (u0, u1, R = 6.6, cy = 3.6, a0 = 0.5, L = 12.2, ringCol = N.green) => { const p = [], n = 28;
+    for (let k = 0; k < n; k++) { const a = -a0 + (Math.PI + 2 * a0) * k / (n - 1), len = (Math.PI + 2 * a0) * (R + 0.3) / (n - 1) * 1.2; p.push(Kit.box(len, 0.4, L, Math.cos(a) * (R + 0.3), cy + Math.sin(a) * (R + 0.3), 0, '#14141c', { rz: a + Math.PI / 2 })); }
+    for (let k = 0; k < 22; k++) { const a = -a0 + 0.05 + (Math.PI + 2 * a0 - 0.1) * k / 21, len = (Math.PI + 2 * a0 - 0.1) * (R - 0.15) / 21 * 1.15; p.push(Kit.box(len, 0.14, 0.14, Math.cos(a) * (R - 0.15), cy + Math.sin(a) * (R - 0.15), -L / 2 + 0.1, ringCol, { glow: true, rz: a + Math.PI / 2 })); }
+    p.push(Kit.box(2.4, 0.12, 0.6, 0, cy + R - 0.35, 0, N.warm, { glow: true }));
+    return { merged: Kit.merge(p), sprite: NeonArt.vault(R, cy, L, -a0, u0, u1), material: () => NeonArt.materialTunnel() }; };
   // the car park's own tube (the user: "a real tube"): smaller (three lanes fit), blue rings, a little longer than a slot so its pieces close on the bend
-  const tubeS = (u0, u1) => tube(u0, u1, '#3aa0ff', 12.7);
+  const tubeS = (u0, u1) => tubeSq(u0, u1, '#3aa0ff', 12.7);
   const ring = (cx, cy, R, thick, col, parts, n = 20) => { for (let k = 0; k < n; k++) { const a = 2 * Math.PI * k / n, len = 2 * Math.PI * R / n * 1.15; parts.push(Kit.box(len, thick, thick, cx + Math.cos(a) * R, cy + Math.sin(a) * R, 0, col, { glow: true, rz: a + Math.PI / 2 })); } };
 
   // the name of the tower, RED TOWER, in neon letters on a dark board at its foot (one material per colour)
@@ -214,6 +220,7 @@ window.ENV3D = window.ENV3D || {};
       // so the picture (1376 x 768) is 24.5 m long and a slot (12.2 m) shows half of it. The user: repeat it with RANDOM CUTS: each slot shows its own half-wide window of the picture, cut at one of
       // the TUN_CUTS (neonTunnel0..5), drawn at random slot by slot (never the same cut twice in a row).
       ...Object.fromEntries(TUN_CUTS.map((u, k) => ['neonTunnel' + k, () => tube(u, u + 0.5)])),
+      ...Object.fromEntries(TUN_CUTS.map((u, k) => ['neonTunnelSq' + k, () => tubeSq(u, u + 0.5)])),      // (the square one: the tunnel at the end of ART CITY's avenue, beside the car park's)
       // THE PICTURE STREET: the user's picture of the quarter, opened up along its own perspective and stretched forward (NeonArt.picStreet): its floor is the road, its left and right parts the two
       // facades, its far wall (the green spiral, the painted tunnel cut out) the end wall at the tunnel's mouth. neonPicSt0..13 are the 14 slots of the street, neonPicBack the end wall.
       ...Object.fromEntries(Array.from({ length: PIC_N }, (_, j) => ['neonPicSt' + j, () => ({ merged: Kit.merge([Kit.box(0.1, 0.1, 0.1, 0, -5, 0, N.base)]), sprite: NeonArt.picStreet(j, PIC_N), material: () => NeonArt.materialQuarterStreet() })])),
@@ -221,14 +228,16 @@ window.ENV3D = window.ENV3D || {};
       // the district seen through the opening of the junction (turned 90 degrees, to the left): its street, its end wall with the tunnel's green rings, the first two slots of the tunnel
       neonPicSide: () => ({ merged: Kit.merge([Kit.box(0.1, 0.1, 0.1, 0, -5, 0, N.base)]), sprite: mergeGeo(Array.from({ length: PIC_N }, (_, j) => NeonArt.picStreet(j, PIC_N).applyMatrix4(SIDE(j)))), material: () => NeonArt.materialQuarterStreet() }),
       neonPicSideBack: () => { const mouth = ENV3D.neon.props.neonTunnelMouth(); return { merged: sideMerged([[mouth, PIC_N]]), sprite: NeonArt.picBack(5.7).applyMatrix4(SIDE(PIC_N)), material: () => NeonArt.materialQuarter() }; },
-      neonPicSideTube: () => sideMerged([[tube(0, 0.5), PIC_N], [tube(0.5, 1), PIC_N + 1]]),
+      neonPicSideTube: () => { const a = tube(0, 0.5), b = tube(0.5, 1); return { merged: sideMerged([[a.merged, PIC_N], [b.merged, PIC_N + 1]]), sprite: mergeGeo([a.sprite.applyMatrix4(SIDE(PIC_N)), b.sprite.applyMatrix4(SIDE(PIC_N + 1))]), material: () => NeonArt.materialTunnel() }; },
       ...Object.fromEntries(Array.from({ length: 6 }, (_, k) => ['neonTunnelDv' + k, () => slopeTube((k % 2) * 0.5, (k % 2) * 0.5 + 0.5, k, NEON_CORNER.DIVE, -1)])),
       ...Object.fromEntries(Array.from({ length: 6 }, (_, k) => ['neonTunnelRs' + k, () => slopeTube((k % 2) * 0.5, (k % 2) * 0.5 + 0.5, k, NEON_CORNER.RISE, 1)])),
       ...Object.fromEntries(Array.from({ length: 6 }, (_, k) => ['pkTubeDv' + k, () => slopeTube((k % 2) * 0.5, (k % 2) * 0.5 + 0.5, k, NEON_CORNER.DIVE, -1, tubeS)])),
       pkTubeMouth: () => { const p = []; sqFrame(6.2, '#ffffff', p, SQ_W + 1.2, SQ_H + 0.6, 0.3); sqFrame(6.2, '#3aa0ff', p, SQ_W + 0.2, SQ_H, 0.3); return Kit.merge(p); },
       // a pink neon at the top of the vault, 1.5 m long along the tunnel (the user: one every 40 m)
       neonTunnelPink: () => Kit.merge([Kit.box(0.5, 0.12, 1.7, 0, 9.95, 0, N.base), Kit.box(0.22, 0.16, 1.5, 0, 9.82, 0, N.mag, { glow: true })]),
-      neonTunnelMouth: () => { const p = []; sqFrame(5.95, N.teal, p, SQ_W + 1.8, SQ_H + 0.9, 0.3); sqFrame(5.95, N.green, p, SQ_W + 0.6, SQ_H + 0.3, 0.45); sqFrame(5.95, N.green, p, SQ_W - 0.4, SQ_H - 0.5, 0.15); return Kit.merge(p); },
+      neonTunnelMouth: () => { const p = [], zr = (R, th, col, n) => { for (let k = 0; k < n; k++) { const a = 2 * Math.PI * k / n, len = 2 * Math.PI * R / n * 1.15; p.push(Kit.box(len, th, th, Math.cos(a) * R, 3.6 + Math.sin(a) * R, 5.95, col, { glow: true, rz: a + Math.PI / 2 })); } };
+        zr(7.4, 0.3, N.teal, 40); zr(6.7, 0.45, N.green, 40); zr(6.1, 0.15, N.green, 36); return Kit.merge(p); },
+      neonTunnelMouthSq: () => { const p = []; sqFrame(5.95, N.teal, p, SQ_W + 1.8, SQ_H + 0.9, 0.3); sqFrame(5.95, N.green, p, SQ_W + 0.6, SQ_H + 0.3, 0.45); sqFrame(5.95, N.green, p, SQ_W - 0.4, SQ_H - 0.5, 0.15); return Kit.merge(p); },
       // marks where the street turns to neon (the first slot of the quarter): a glowing pylon
       gateNeon: () => Kit.merge([Kit.box(0.5, 4.2, 0.5, 0, 0, 0, N.post), Kit.box(0.12, 4.0, 0.2, -0.3, 0.1, 0, N.mag, { glow: true }), Kit.box(0.12, 4.0, 0.2, 0.3, 0.1, 0, N.green, { glow: true }), Kit.box(0.9, 0.24, 0.9, 0, 4.2, 0, N.yellow, { glow: true })]),
     },
@@ -258,19 +267,19 @@ window.ENV3D = window.ENV3D || {};
           if (det.glass === 3 && C.DN && typeof NeoDistrict !== 'undefined' && q >= 0) { if (q < C.DN) return NeoDistrict.layout(q, rnd); q += C.EXIT - C.DN; } }      // THE CENTRAL DISTRICT (src3d/env_district.js): straight on from the walled ramp; then the neon street again      // THE SIDE ROAD: beyond the rail, along the buildings, through the park, back on the circuit
         if (det && det.park && typeof NeonAvenue !== 'undefined' && NeonAvenue.park) {                                                                                        // THE CAR PARK's way: the same way down, the car park, its ramp, the circuit under the avenue
           if (q >= 0 && q < C.DIVE) { const o = [{ prop: 'pkTubeDv' + q, x: 0, dist: 6, solo: true }]; if (q === 0) o.push({ prop: 'pkTubeMouth', x: 0, dist: 6, solo: true });      // (its own tube; the big one stays beside it, to the right)
-            if (q === 0) o.push({ prop: 'neonTunnelDv0', x: C.PTUBE_M, dist: 6, solo: true }, { prop: 'neonTunnelMouth', x: C.PTUBE_M, dist: 6, solo: true });
+            if (q === 0) o.push({ prop: 'neonTunnelDv0', x: C.PTUBE_M, dist: 6, solo: true }, { prop: 'neonTunnelMouthSq', x: C.PTUBE_M, dist: 6, solo: true });
             return o; }
           if (q >= C.DIVE && q < C.CANYON + C.DOWN) return NeonAvenue.park(q, rnd);
           q -= C.CANYON + C.DOWN; }
         if (det && det.down) {                                                                                                                                                 // THE UNDERGROUND TUNNEL: down, under, back up
-          if (q >= 0 && q < C.DIVE) { const o = [{ prop: 'neonTunnelDv' + q, x: 0, dist: 6, solo: true }]; if (q === 0) o.push({ prop: 'neonTunnelMouth', x: 0, dist: 6, solo: true });
+          if (q >= 0 && q < C.DIVE) { const o = [{ prop: 'neonTunnelDv' + q, x: 0, dist: 6, solo: true }]; if (q === 0) o.push({ prop: 'neonTunnelMouthSq', x: 0, dist: 6, solo: true });
             if (q < 3) { o.push({ prop: 'pkTubeDv' + q, x: -C.PTUBE_M, dist: 6, rotY: Math.PI, solo: true }); if (q === 0) o.push({ prop: 'pkTubeMouth', x: -C.PTUBE_M, dist: 6, rotY: Math.PI, solo: true }); }      // (the car park's tube beside it, to the left)
             return o; }
-          if (q >= C.DIVE && q < C.DIVE + C.UNDER) return [{ prop: 'neonTunnel' + ((q * 5) % 6), x: 0, dist: 6, solo: true }];
+          if (q >= C.DIVE && q < C.DIVE + C.UNDER) return [{ prop: 'neonTunnelSq' + ((q * 5) % 6), x: 0, dist: 6, solo: true }];
           if (q >= C.DIVE + C.UNDER && q < C.DIVE + C.UNDER + C.RISE) return [{ prop: 'neonTunnelRs' + (q - C.DIVE - C.UNDER), x: 0, dist: 6, solo: true }];
           q -= C.DIVE + C.UNDER + C.RISE; }
         if (det && det.dist && C.DN && typeof NeoDistrict !== 'undefined' && q >= 0) { if (q < C.DN) return NeoDistrict.layout(q, rnd, true, det); q += C.EXIT - C.DN; }      // (the user, 2026-11-22: "la suite de toutes ces connexions va au district": every way that came back to the tunnel goes straight on into the CENTRAL DISTRICT instead; no tunnel back)
-        if (q >= 0 && q < C.EXIT) { const o = [{ prop: 'neonTunnel' + (q % 6), x: 0, dist: 6, solo: true }]; if (q === 0) o.push({ prop: 'neonTunnelMouth', x: 0, dist: 6, solo: true });
+        if (q >= 0 && q < C.EXIT) { const o = [{ prop: 'neonTunnelSq' + (q % 6), x: 0, dist: 6, solo: true }]; if (q === 0) o.push({ prop: 'neonTunnelMouthSq', x: 0, dist: 6, solo: true });
           if (!(det && (det.up || det.side)) && C.sideM && q < 3 && typeof NeonAvenue !== 'undefined') o.push({ prop: 'sdSlip' + (C.PIN + q), x: 0.001, dist: 6, solo: true });
           if (!(det && (det.up || det.down || det.park))) { o.push({ prop: 'pkTubeDv' + q, x: -C.PTUBE_M, dist: 6, rotY: Math.PI, solo: true }); if (q === 0) o.push({ prop: 'pkTubeMouth', x: -C.PTUBE_M, dist: 6, rotY: Math.PI, solo: true }); }      // (before the choice: the car park's tube already stands beside it)
           return o; } }
