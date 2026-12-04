@@ -122,7 +122,7 @@ window.ENV3D = window.ENV3D || {};
   // THE SQUARE TUNNELS (the user, 2026-12-04, a red mark on the two round mouths at the car park's junction: "2 tunnels carres a la meme taille, du meme materiau que les piliers noirs"): one slot (12.2 m) of a
   // tunnel of square section, the same size for the big tunnel and the car park's one (SQ_W wide, SQ_H high, inside), walls and roof 0.5 m thick in the pillars' colour (PILLAR, as ENV3D.neon's cnPillar), a
   // frame of light at the slot's start and a lamp at the top. No painted picture inside any more. u0 / u1 (the old picture's window) are not used.
-  const PILLAR = '#1c1f3a', SQ_W = 10.6, SQ_H = 10.2;
+  const PILLAR = '#1c1f3a', SQ_W = 10.6, SQ_H = 6.4;
   const sqFrame = (z, col, parts, w = SQ_W, h = SQ_H, th = 0.18) => { parts.push(Kit.box(w, th, th, 0, h - th, z, col, { glow: true }), Kit.box(th, h, th, -w / 2 + th / 2, 0.3, z, col, { glow: true }), Kit.box(th, h, th, w / 2 - th / 2, 0.3, z, col, { glow: true })); };
   const tube = (u0, u1, ringCol = N.green, L = 12.2) => { const p = [], t = 0.5;
     p.push(Kit.box(t, SQ_H + t, L, -SQ_W / 2 - t / 2, 0, 0, PILLAR), Kit.box(t, SQ_H + t, L, SQ_W / 2 + t / 2, 0, 0, PILLAR), Kit.box(SQ_W + 2 * t, t, L, 0, SQ_H, 0, PILLAR));
