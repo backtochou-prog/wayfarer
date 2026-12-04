@@ -361,7 +361,7 @@ class Race3D {
 
   // bind a Race: one mesh per item (the textured ones are planes that face the car)
   bind(race) {
-    while (this.itemsGroup.children.length) this.itemsGroup.remove(this.itemsGroup.children[0]);
+    while (this.itemsGroup.children.length) { const m = this.itemsGroup.children[0]; this.itemsGroup.remove(m); m.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
     this.meshes = race.items.map(it => {
       let m;
       if (it.type === 'spiral') { m = new THREE.Group(); const h = new THREE.Mesh(this.plane(4.2, 4.2), this.haloMat[it.color]); h.position.z = -0.05; const a1 = new THREE.Mesh(this.plane(3.1, 3.1), this.spiralMat[it.color]), a2 = new THREE.Mesh(this.plane(3.1, 3.1), this.spiralMat[it.color]); a2.rotation.z = 0.08; a2.scale.setScalar(1.03); m.add(h, a1, a2); }
@@ -405,7 +405,8 @@ class Race3D {
     { const dtn = this._nt === undefined ? 0 : t - this._nt; this._nt = t; const v = R.bot.speed, dec = dtn > 0 && this._nv !== undefined ? (this._nv - v) / dtn : 0; this._nv = v;
       const want = dec > XRaceNeon.brakeDecel ? 1 : 0; this.brakeK += (want - this.brakeK) * Math.min(1, dtn / (want > this.brakeK ? 0.08 : 0.35));
       if (this.neonMat) this.neonMat.color.setScalar(XRaceNeon.base + (XRaceNeon.brake - XRaceNeon.base) * this.brakeK); }
-    const far = Math.max(0, gap - 30); this.bot.position.set(R.bot.x, 0.06 + 0.07 * Math.sin(t * 4) + 0.05 * pulse, -R.bot.s);           // the same height as the player's car, in the lane it is really in (it can be run into from behind) this.bot.userData.pic.rotation.z = Math.sin(t * 1.6) * 0.05 + 0.03 * pulse; this.bot.userData.halo.scale.setScalar(0.85 + 0.3 * pulse); this.bot.userData.pic.lookAt(this.camera.position.x, this.bot.position.y + 1.1, this.camera.position.z); this.bot.scale.setScalar(1 + Math.min(far, 140) / 130);
+    const far = Math.max(0, gap - 30); this.bot.position.set(R.bot.x, 0.06 + 0.07 * Math.sin(t * 4) + 0.05 * pulse, -R.bot.s);           // the same height as the player's car, in the lane it is really in (it can be run into from behind)
+    this.bot.userData.halo.scale.setScalar(0.85 + 0.3 * pulse); this.bot.scale.setScalar(1 + Math.min(far, 140) / 130);
     const X = g.r && g.r.xr && g.r.xr.presenting ? g.r.xr : null;                                          // VR (src3d/xr3d.js): the headset owns the camera; the chase pose goes to the race's rig (no FOV change, no pitch)
     if (X) { const dtx = Math.min(0.05, Math.max(0, t - (this._xrT === undefined ? t : this._xrT))) || 1 / 72; this._xrT = t; X.applyRace(p.x * 0.55, -p.s, 0, dtx); renderer.render(this.scene, this.camera); return; }
     this._xrT = undefined;

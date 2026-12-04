@@ -42,7 +42,7 @@ class Runner3D {
     this.shadow.renderOrder = 1; this.shadow.scale.set(0.5, 1, 0.42);
     this.HIP = 2.25;                                               // hip pivot height: the legs are 0.3 longer than the painting's first measurement (the user's retouched side view)
     this.group = new THREE.Group();
-    this.group.scale.setScalar(0.3333);                            // 5.4 units -> 1.8 m
+    this.baseScale = 0.3333; this.group.scale.setScalar(this.baseScale);                            // 5.4 units -> 1.8 m
     this.root = pivot(this.group, 0, 0, 0);                        // spin (menu showcase)
     this.body = pivot(this.root, 0, this.HIP, 0);                  // bob / tilt, pivot at the hips
     const A = y => y - 1.95;                                       // painting height (ground = 0) -> coordinates relative to the hip pivot (the body sits 0.3 higher on the longer legs)

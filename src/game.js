@@ -111,7 +111,7 @@ class Game {
       requestAnimationFrame(loop); // re-arm first so one bad frame can never freeze the game
       if (this.loopOwner !== 'window') { last = now; return; }                         // VR (src3d/xr3d.js) owns the frames while a session runs: this loop stays armed but idle, and resumes with no time jump
       if (fixed >= 0) cap = fixed ? 1000 / fixed - 1 : 0;
-      else if (probe.length < 40) { probe.push(now); if (probe.length === 40) { const d = probe.slice(1).map((t, i) => t - probe[i]).sort((x, y) => x - y)[19]; cap = d < 10 ? 1000 / 60 - 1.5 : 0; } }
+      else if (probe.length < 40) { probe.push(now); if (probe.length === 40) { const d = probe.slice(1).map((t, i) => t - probe[i]).sort((x, y) => x - y)[19]; cap = d < 10 ? 1000 / 60 - d / 2 : 0; } }
       if (cap && now - last < cap) return;                                            // too early on a fast screen: skip this one
       const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;   // never negative: the first frame's timestamp can precede the clock read at start-up, which used to send the game clock below zero (and hid the pickup sparkle, whose pool marks unused slots with t < 0)
       this.frame(dt);
@@ -169,7 +169,9 @@ class Game {
     this.scene = null; this.fadeIn = 0; this.ride = null; this.fadeOut = 0; this.distAdd = 0;                                                  // no cutscene running, no fade
     this.corner = null; this.detour = null; if (this.world) { this.world.extraLift = null; this.world.extraOff = null; this.world.noRoad = null; }                                             // the neon corner: no pivot running, not in the picture district (NEON_CORNER)
     this.onLane = false; this.trick = null; this.olliePop = null; this.ollieDone = false; this.combo = 0; this.stuntPts = 0; this.camFP = false; this.riding = false; this.vehicle = 'scooter'; this.grind = null; this.grindK = 0; this.grindY = 0; this.grindDir = 0; this.grindHint = 0; this._ldg = null;
-    { const rm = typeof location !== 'undefined' && location.search.match(/[?&]ride=(scooter|bike)/); if (rm) { this.riding = true; this.vehicle = rm[1]; } }      // ?ride=scooter / ?ride=bike: the run starts on that vehicle (a link to try it) this.scooterHint = null; this.surf = false;                // on foot, no indicator, not on the water
+    { const rm = typeof location !== 'undefined' && location.search.match(/[?&]ride=(scooter|bike)/); if (rm) { this.riding = true; this.vehicle = rm[1]; } }      // ?ride=scooter / ?ride=bike: the run starts on that vehicle (a link to try it)
+    this._stLine = null; this.laneEase = 0; this.liftRoute = null; this.mallDeep = false; this.laneQ = 0; this.freeFly = false; this.voidT = 0; this.onDiscH = false; this.honourExit = false; this.kartCam = 0; this.kartBoard = false;
+    this.scooterHint = null; this.surf = false;                // on foot, no indicator, not on the water
     this.carryC = 0; this.lane2 = 0; this.lean = 0; this.kick = null; this.sway = 0; this.prompt = null; this.banner = null;
     if (this.r.onReset) this.r.onReset(this);
   }
@@ -186,7 +188,7 @@ class Game {
   // (src3d/xr_input.js); returns what it did ('sound', 'char', 'resume', 'start') or null
   pressAt(x, y) {
     this.mouse.x = x; this.mouse.y = y;
-    if (this.sfx && this.state !== 'play' && this.overButton(BTN.sound)) { this.sfx.toggle(); return 'sound'; }
+    if (this.sfx && this.state !== 'play' && this.state !== 'scene' && this.state !== 'race' && this.overButton(BTN.sound)) { this.sfx.toggle(); return 'sound'; }
     if (this.state === 'title' && this.r.nextCharacter && this.overButton(BTN.char)) { this.nextCharacter(); return 'char'; }
     const b = this.activeButton();
     if (b && this.overButton(b)) {
@@ -299,7 +301,7 @@ class Game {
     if (L) this.keys.left = down;
     if (R) this.keys.right = down;
     if (U) this.keys.up = down; if (D) this.keys.down = down;                          // (held: the race's pedals read them; a run acts on the press only, below)
-    if (down && !e.repeat && this.state === 'race') { if (L) this.laneQ = (this.laneQ || 0) - 1; if (R) this.laneQ = (this.laneQ || 0) + 1; }                 // in the race a press changes lane (one lane per press)
+    if (down && !e.repeat && this.state === 'race' && !(this.race && (this.race.menu || this.race.intro > 0 || this.race.cd > 0))) { if (L) this.laneQ = (this.laneQ || 0) - 1; if (R) this.laneQ = (this.laneQ || 0) + 1; }                 // in the race a press changes lane (one lane per press)
     if (!down || e.repeat) return;
     if (c === 'KeyM' && this.sfx) { this.sfx.toggle(); return; }                      // M: sound on / off
     if (c === 'KeyC' && this.state === 'title' && this.r.nextCharacter) { this.nextCharacter(); return; }
@@ -323,7 +325,7 @@ class Game {
 
   update(dt) {
     const w = this.world, p = this.p, ab = this.activeButton();
-    this.cv.style.cursor = (ab && this.overButton(ab)) || (this.sfx && this.state !== 'play' && this.overButton(BTN.sound)) ? 'pointer' : 'default';
+    this.cv.style.cursor = (ab && this.overButton(ab)) || (this.sfx && this.state !== 'play' && this.state !== 'scene' && this.state !== 'race' && this.overButton(BTN.sound)) ? 'pointer' : 'default';
     if (this.sfx) this.sfx.tick(this, dt);                                          // beat clock, music volume and state-change sounds (also while paused)
     if (this.state === 'pause') return;
     this.time += dt;
@@ -705,8 +707,8 @@ class Game {
   }
   raceStep(dt) {
     const R = this.race; if (!R) { this.state = 'play'; return; }
-    if (R.menu || R.hold) return; if (R.intro > 0) { R.intro -= dt; return; }                                                                 // (the kart's quick menu is open: nothing moves until a choice)
-    if (R.cd > 0) { R.cd -= dt; return; }
+    if (R.menu || R.hold) { this.laneQ = 0; return; } if (R.intro > 0) { R.intro -= dt; this.laneQ = 0; return; }                                                                 // (the kart's quick menu is open: nothing moves until a choice)
+    if (R.cd > 0) { R.cd -= dt; this.laneQ = 0; return; }
     if (R.kart && R.honour) {                                                                           // THE HONOUR LAP: the lift, then free driving on the hall's floor (the rules in Race.honourStep)
       const lq = this.laneQ || 0, hl = this.keys.left || Object.values(this.held).includes('left'), hr = this.keys.right || Object.values(this.held).includes('right'); this.laneQ = 0;
       R.honourStep(Math.min(dt, 0.05), { steer: (hr ? 1 : 0) - (hl ? 1 : 0), flick: Math.max(-1, Math.min(1, lq)), accel: this.pedal('jump'), brake: this.pedal('slide'), exit: !!this.honourExit }); this.honourExit = false;

@@ -18,8 +18,9 @@ class XR3D {
     this.button = null; this.check();
   }
   static urlCfg() {
-    const o = {}, q = typeof location !== 'undefined' ? location.search : '', num = (k, n) => { const m = q.match(new RegExp('[?&]' + k + '=([\\d.]+)')); if (m) o[n] = +m[1]; };
+    const o = {}, q = typeof location !== 'undefined' ? location.search : '', num = (k, n) => { const m = q.match(new RegExp('[?&]' + k + '=([\\d.]+)')); if (m && isFinite(+m[1])) o[n] = +m[1]; };
     num('xrY', 'eyeY'); num('xrBack', 'back'); num('xrRaceBack', 'raceBack'); num('xrLat', 'latFollow'); num('xrScale', 'scale'); num('xrFov', 'foveation'); if (/[?&]xrStats=1/.test(q)) o.stats = true;
+    if ('scale' in o) o.scale = Math.min(2, Math.max(0.3, o.scale)); if ('foveation' in o) o.foveation = Math.min(1, Math.max(0, o.foveation));      // a malformed or absurd tuning value must never reach the session
     return o;
   }
   // is 'immersive-vr' there? then show the button (never in automated browsers unless the page asks with ?vr=1, so the existing tests see the page they always saw)
@@ -110,6 +111,7 @@ class XR3D {
   // before the game steps: which rig is drawn (the race's while racing), the controllers and the HUD on it, the ray, then the controllers' input; a run waits if tracking is lost
   preFrame(dt) {
     const g = this.game;
+    if (g.state === 'race' && g.race && g.race.menu) g.kartChoose('chase');                  // a race gate run in VR opens the kart's quick menu, which the controllers cannot use: take the default (the camera behind)
     const prev = this.active;
     this.active = (g.state === 'race' && g.race && this.raceView()) ? this.rig('race') : this.rigMain;
     if (prev && prev !== this.active) { this.active.userData.fresh = true; if (this.comfort) this.comfort.cut(); }     // a change of scene (the race and back) snaps behind a short fade, never sweeps

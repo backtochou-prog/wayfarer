@@ -166,7 +166,7 @@ window.ENV3D = window.ENV3D || {};
         for (let k = 0; k < 8; k++) parts.push(Kit.box(1.4, 0.08, 1.0, -0.9, 3.2, -3.5 + k * 1.0, k % 2 ? T.awnA : T.awnB, { rz: 0.35 }));        // striped awning
         for (const z of [-2.2, 2.2]) parts.push(Kit.cyl(0.5, 0.5, 0.05, -2.6, 0.75, z, T.cream, { seg: 8 }), Kit.cyl(0.05, 0.05, 0.75, -2.6, 0, z, T.iron, { seg: 5 }), Kit.cone(1.4, 0.5, -2.6, 2.3, z, T.awnA, { seg: 8 }), Kit.cyl(0.05, 0.05, 2.3, -2.6, 0, z, T.iron, { seg: 5 }));
       }),
-      lantern: () => Kit.merge([                                      // the dark-green street lamp of the photos: a curved arm and a glowing globe
+      tramLantern: () => Kit.merge([                                      // the dark-green street lamp of the photos: a curved arm and a glowing globe
         Kit.box(0.3, 0.4, 0.3, 0, 0, 0, T.green), Kit.cyl(0.07, 0.1, 4.3, 0, 0, 0, T.green), Kit.box(0.9, 0.06, 0.06, -0.45, 4.3, 0, T.green), Kit.box(0.05, 0.4, 0.05, -0.9, 3.95, 0, T.green),
         Kit.ico(0.24, -0.9, 3.7, 0, T.warm, { glow: true }), Kit.cone(0.3, 0.2, -0.9, 3.96, 0, T.green, { seg: 8 })]),
       posts: () => Kit.merge([-1.8, 0, 1.8].flatMap(z => [Kit.cyl(0.09, 0.11, 0.95, 0, 0, z, '#1d2128', { seg: 8 }), Kit.ico(0.1, 0, 0.98, z, '#1d2128')])),   // a row of black bollards with round tops
@@ -215,15 +215,15 @@ window.ENV3D = window.ENV3D || {};
         const cars = (p = 0.6) => { if (!park) return; out.push({ prop: 'cobbles', x: side * 5.15, dist: 6 }); if (r(5) < p) out.push({ prop: ['carA', 'carB', 'carC', 'van'][Math.floor(r(6) * 4)], x: side * 5.15, dist: 3.2 + r(7) * 5 }); };
         if (mod(i + (side > 0 ? 1 : 0), 3) === 0) out.push({ prop: 'pole', x: side * 4.0, dist: 2.5 });
         switch (S.variant) {
-          case 0: house(pick(), FRONT_X + r(1) * 0.5, (r(2) - 0.5) * 0.8); cars(0.65); if (mod(i, 2) === (side > 0 ? 1 : 0)) out.push({ prop: mod(i, 4) < 2 ? 'swan' : 'lantern', x: side * 3.95, dist: 8 }); if (r(14) < 0.12) out.push({ prop: 'streetSign', x: side * 3.8, dist: 2 }); else if (r(18) < 0.12) out.push({ prop: 'scooter', x: side * 4.4, dist: 4 }); else if (r(19) < 0.16) out.push({ prop: 'board', x: side * 4.5, dist: 4 }); break;
+          case 0: house(pick(), FRONT_X + r(1) * 0.5, (r(2) - 0.5) * 0.8); cars(0.65); if (mod(i, 2) === (side > 0 ? 1 : 0)) out.push({ prop: mod(i, 4) < 2 ? 'swan' : 'tramLantern', x: side * 3.95, dist: 8 }); if (r(14) < 0.12) out.push({ prop: 'streetSign', x: side * 3.8, dist: 2 }); else if (r(18) < 0.12) out.push({ prop: 'scooter', x: side * 4.4, dist: 4 }); else if (r(19) < 0.16) out.push({ prop: 'board', x: side * 4.5, dist: 4 }); break;
           case 1: house(pick(), FRONT_X + 1.4 + r(1) * 0.8, (r(2) - 0.5) * 0.8); out.push({ prop: 'blossom', x: side * 4.9, dist: mod(i, 2) === 0 ? 3 + r(3) * 2 : 8 + r(4) * 2 }); out.push({ prop: 'swan', x: side * 3.95, dist: 6 }); if (r(16) < 0.12) out.push({ prop: 'scooterDock', x: side * 4.7, dist: 9 }); break;
           case 2: house(pick(BRICK), FRONT_X + r(1) * 0.4, (r(2) - 0.5) * 0.6); cars(0.5); if (mod(i, 2) === 0) out.push({ prop: 'swan', x: side * 3.95, dist: 9 }); if (r(20) < 0.2) out.push({ prop: 'board', x: side * 4.5, dist: 3 }); else if (r(21) < 0.1) out.push({ prop: 'boardDock', x: side * 4.6, dist: 8 }); break;
           case 3: house(pick(SHOPS), FRONT_X - 0.4 + r(1) * 0.3, (r(2) - 0.5) * 0.6); cars(0.75); out.push({ prop: 'swan', x: side * 3.95, dist: 4 }); if (r(8) < 0.4) out.push({ prop: 'bollard', x: side * 5.4, dist: 9 }); else if (r(17) < 0.25) out.push({ prop: 'scooter', x: side * 4.4, dist: 3 }); break;
           case 5:                                                                                            // art nouveau: ochre and white houses, green lanterns, bollards, parked cars
-            house(pick(ART), FRONT_X + r(1) * 0.4, (r(2) - 0.5) * 0.6); cars(0.55); out.push({ prop: 'lantern', x: side * 3.95, dist: mod(i, 2) ? 3 : 9 });
+            house(pick(ART), FRONT_X + r(1) * 0.4, (r(2) - 0.5) * 0.6); cars(0.55); out.push({ prop: 'tramLantern', x: side * 3.95, dist: mod(i, 2) ? 3 : 9 });
             if (mod(i + (side > 0 ? 1 : 0), 3) === 1) out.push({ prop: 'posts', x: side * 3.9, dist: 6 }); if (r(23) < 0.18) out.push({ prop: 'board', x: side * 4.5, dist: 10 }); break;
           case 6:                                                                                            // market corner: canopies, hedges, steps, signs, scooters, a crossing
-            house(pick(), FRONT_X + 1.0 + r(1) * 0.5, (r(2) - 0.5) * 0.6); out.push({ prop: 'lantern', x: side * 3.95, dist: 8 });
+            house(pick(), FRONT_X + 1.0 + r(1) * 0.5, (r(2) - 0.5) * 0.6); out.push({ prop: 'tramLantern', x: side * 3.95, dist: 8 });
             { const e = r(9); if (e < 0.4) out.push({ prop: 'tent', x: side * 5.6, dist: 5 + r(10) * 2 }); else if (e < 0.7) out.push({ prop: 'hedge', x: side * 5.0, dist: 6 }); else out.push({ prop: 'steps', x: side * 4.6, dist: 6 }); }
             if (r(11) < 0.5) out.push({ prop: 'streetSign', x: side * 3.8, dist: 2.5 }); if (r(29) < 0.05) out.push({ prop: 'bikeSport', x: side * 4.4, dist: 10 }); else if (r(13) < 0.15) out.push({ prop: 'scooter', x: side * 4.3, dist: 10 });      /* (fewer: the user) */ else if (r(15) < 0.35) out.push({ prop: 'scooterDock', x: side * 4.6, dist: 6 });
             if (side > 0 && mod(i, 3) === 0) out.push({ prop: 'zebra', x: 0.01, dist: 6 }); break;

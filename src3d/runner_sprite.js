@@ -224,7 +224,8 @@ class RunnerSprite {
     if (typeof MAG_PAD_ART !== 'undefined') {
       const cv = document.createElement('canvas'); cv.width = 256; cv.height = 216; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
       const lcd = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.11), new THREE.MeshBasicMaterial({ map: tex, transparent: true })); lcd.position.set(0, 0.97, -0.37); lcd.rotation.x = -0.75; g.add(lcd);
-      const back = Kit.mesh(Kit.merge([Kit.box(0.14, 0.12, 0.01, 0, -0.06 - 0.011, -0.012, '#15121c', { rx: -0.75 })]));      // (its plate, behind the screen along the screen's normal) back.position.set(0, 0.97, -0.37); g.add(back);
+      const back = Kit.mesh(Kit.merge([Kit.box(0.14, 0.12, 0.01, 0, -0.06 - 0.011, -0.012, '#15121c', { rx: -0.75 })]));      // (its plate, behind the screen along the screen's normal)
+      back.position.set(0, 0.97, -0.37); g.add(back);
       g.userData.lcd = { cv, ctx: cv.getContext('2d'), tex, kmh: -1 };
     }
     return g;

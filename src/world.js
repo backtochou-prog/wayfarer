@@ -353,7 +353,7 @@ class World {
 
   prune(z) {
     this.items = this.items.filter(i => i.z > z - 60);
-    while (this.pieces.length > 2 && this.pieces[0].z1 < z - 700) { this.pieces.shift(); this.ver++; }
+    while (this.pieces.length > 2 && this.pieces[0].z1 < z - 700) { this.pieces.shift(); this.pieces[0].prev = null; this.ver++; }
   }
 
   themeAt(z, x) {

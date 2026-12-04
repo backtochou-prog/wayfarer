@@ -76,7 +76,7 @@ class Renderer3D {
 
     // scenery: one shared geometry per prop name (first biome that defines it wins), a bounded pool per name
     const CAP = { lpGlass: 64, lpLift: 8, artRail: 60, artFloor: 60, cnGlass: 40, cnFloor0: 20, cnFloor1: 20, cnFloor2: 20, cnFloor3: 20, cnFloor4: 20, cnWall: 30, cnRail: 30, lamp: 100,      // (ART CITY's rails and floor: both sides of every slot in view)
-       tree: 120, bench: 50, planter: 130, bush: 60, stall: 40, stallB: 40, pine: 110, pineTall: 90, oak: 90, birch: 70, fbush: 80, rock: 60, log: 40, fence: 60, gore: 4,
+       tree: 120, bench: 50, planter: 130, bush: 60, stall: 40, stallB: 40, pine: 110, pineTall: 90, oak: 90, birch: 70, fbush: 80, rock: 60, log: 40, fence: 80, gore: 4,
                   wall: 70, cafe: 40, bollard: 40, barrel: 40, boulder: 30, stump: 30, flowers: 40,                       // street furniture and roadside details
                   fountain: 6, clockTower: 6, statue: 6, cabin: 6, giantOak: 8, standingStones: 6, marketHall: 6, bigTent: 6,   // landmarks: at most one per stretch and side
                   gateCity: 8, gateWood: 8, gateMarket: 8, gateNeon: 8, gateTerrace: 8, cafeFront: 40, terrace: 40, bigPlanter: 70, treeRing: 40, aBoard: 30,      /* (the Terrasse Gasperi) */                                                    // entrance markers where the biome changes
@@ -87,7 +87,7 @@ class Renderer3D {
                   neonShopD: 24, neonCar: 40, neonBoardVortex: 6, neonBoardSphere: 6, neonBoardRings: 6, neonBoardSpiral: 6,
                   rowA: 26, rowB: 26, rowC: 26, rowD: 26, rowE: 26, rowF: 26, rowG: 26, rowH: 26, pole: 24, wire: 36, swan: 40, blossom: 76, cobbles: 44, carA: 20, carB: 20, carC: 20, van: 20,   // the tram street
                   polyclinique: 6, tramStop: 6, cornerCafe: 6, gateTram: 8, school: 6, glassTower: 6,
-                  rowI: 26, rowJ: 26, rowK: 26, rowL: 26, lantern: 40, posts: 40, streetSign: 24, hedge: 30, tent: 24, scooter: 40, steps: 24, zebra: 8, scooterDock: 10, board: 40, boardDock: 12, neonHover: 40, neonHoverDock: 14, neonShopF: 24, neonShopG: 24, neonShopH: 24, neonShopI: 24,
+                  rowI: 26, rowJ: 26, rowK: 26, rowL: 26, tramLantern: 40, posts: 40, streetSign: 24, hedge: 30, tent: 24, scooter: 40, steps: 24, zebra: 8, scooterDock: 10, board: 40, boardDock: 12, neonHover: 40, neonHoverDock: 14, neonShopF: 24, neonShopG: 24, neonShopH: 24, neonShopI: 24,
                   neonWire: 40, neonPole: 24, neonPuddle: 30,                                                   // the neon district's cables, poles and wet road
                   seaStrip: 36, coastBeach: 36, coastBeachMorning: 36, coastBeachNoon: 36, coastBeachBlue: 36, coastBike: 44, cottageA: 24, cottageB: 24, cottageC: 24, cottageD: 24, seaFence: 70, tuft: 80, tuftBig: 50, driftwood: 30, dune: 30, cliff: 24, boat: 24, buoy: 40, crates: 30, lampSea: 40, lighthouse: 6, pier: 6, gateCoast: 8,   // the sunset coast
                   wallLow: 40, wallHigh: 40, wallLowB: 40, column: 60, columnLow: 60, columnTall: 20, archHalf: 24, lantern: 50, blocks: 40, ivy: 50, patchA: 40, patchB: 40, ruinTemple: 6, obelisk: 6, gateRuins: 8,   // the mossy ruins
@@ -101,7 +101,7 @@ class Renderer3D {
       const props = envs[id].props; if (!props) continue;
       for (const name of Object.keys(props)) {
         if (this.props[name]) continue;
-        const m = props[name](), cap = /^house/.test(name) ? 26 : /^(pk(cn|ft|GlassD|Rise|Top|TubeDv|Slip)|sdSlip|sgRamp|sgHigh|sgTun|nrRound|sgTri|sgVault|sgWalk|sgHall|lpP|lpX|bkB|ndC|dsB\d|dsR\d|dsM|mlA\d)/.test(name) ? 3 : /^sign/.test(name) ? 4 : CAP[name] || 28, list = [];
+        const m = props[name](), cap = /^house/.test(name) ? 26 : /^(pk(cn|ft|GlassD|Rise|Top|TubeDv|Slip)|sdSlip|sgRamp|sgHigh|sgTun|nrRound|sgTri|sgVault|sgWalk|sgHall|lpP|lpX|bkB|ndC|dsB\d|dsR\d|dsM|mlA\d)/.test(name) ? 3 : /^(sh(Main|Cap|Floor)|mlSlot|mlEnd|ucArch|ucTube|ucShop|ucPark|stDoor_)/.test(name) ? 8 : /^stH_/.test(name) ? 16 : /^sign/.test(name) ? 4 : CAP[name] || 28, list = [];
         for (let i = 0; i < cap; i++) {
           // textured panels (trees: TreeSprite; the neon billboard and tower facades: NeonArt) are a `sprite` geometry with its own material, optionally beside ordinary merged geometry (`merged`)
           let g;
@@ -154,7 +154,7 @@ class Renderer3D {
     const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    this.camera.fov = w / h < 1.5 ? 62 + (1.5 - w / h) * 26 : 62;       // keep all three lanes in view on narrow screens
+    this.baseFov = w / h < 1.5 ? 62 + (1.5 - w / h) * 26 : 62; this.camera.fov = this.baseFov;       // keep all three lanes in view on narrow screens
     this.camera.updateProjectionMatrix();
   }
 
@@ -184,7 +184,7 @@ class Renderer3D {
     this.atmoTo = toId; this.atmoQ = q; this.atmoFrom = from; this.atmoKey = toId + q + from;
     const a = this.envs[from], b = this.envs[toId], [c0, c1, top, mid, hor] = this._c;
     const lerpTo = (out, x, y) => out.set(x).lerp(c1.set(y), q);
-    lerpTo(this.scene.fog.color, a.fog.color, b.fog.color); this.scene.fog.near = a.fog.near + (b.fog.near - a.fog.near) * q; this.scene.fog.far = a.fog.far + (b.fog.far - a.fog.far) * q;
+    lerpTo(this.scene.fog.color, a.fog.color, b.fog.color); this.fogNear0 = a.fog.near + (b.fog.near - a.fog.near) * q; this.fogFar0 = a.fog.far + (b.fog.far - a.fog.far) * q; this.scene.fog.near = this.fogNear0; this.scene.fog.far = this.fogFar0;
     this.scene.background.copy(this.scene.fog.color);
     lerpTo(this.hemi.color, a.hemi.sky, b.hemi.sky); lerpTo(this.hemi.groundColor, a.hemi.ground, b.hemi.ground); this.hemiBase = a.hemi.intensity + (b.hemi.intensity - a.hemi.intensity) * q; this.hemi.intensity = this.hemiBase;
     lerpTo(this.sun.color, a.sun.color, b.sun.color); this.sun.intensity = a.sun.intensity + (b.sun.intensity - a.sun.intensity) * q;
@@ -265,7 +265,7 @@ class Renderer3D {
     else if (ev.t === 'expire') this.perk.ring(ev.kind, lat, 0.15, z, t, 2.2);
     else if (ev.t === 'mission' || ev.t === 'combo') this.perk.celebrate(lat, y, z, t);
   }
-  onReset() { this.hintRest = 0; for (const k in this.layouts) this.layouts[k].clear(); this.fx.clear(); this.perk.clear(); this.heading = 0; this.lastT = 0; this.usedSpots.clear(); this.armedSpot = null; }
+  onReset() { this.hintRest = 0; for (const k in this.layouts) this.layouts[k].clear(); this.fx.clear(); this.perk.clear(); this.heading = 0; this.lastT = 0; this.usedSpots.clear(); this.armedSpot = null; if (this.saucers) this.saucers.state.clear(); }
 
   // does the runner ride the kick scooter? The player decides (Game.riding: tap the indicator over a parked scooter or a station, or press E; again to get off); ?scooter=1 rides
   // everywhere and always, ?scooter=0 never (for testing)
@@ -309,7 +309,7 @@ class Renderer3D {
   // The journey through a Stargate (Portal): the runner is pulled into the black hole at the middle of the entry door, spiralling in, turning and shrinking away, is out of sight between the two doors,
   // then falls out of the middle of the exit door and settles back onto its road. Only how it is drawn: its real position (and the camera that follows it) is the road's.
   journey(g, relX, ry) {
-    const R = this.runner, sh = R.shadow, pz = g.portal ? g.portal.pose : null; R.group.scale.setScalar(1); R.group.rotation.z = 0;
+    const R = this.runner, sh = R.shadow, pz = g.portal ? g.portal.pose : null; R.group.scale.setScalar(R.baseScale || 1); R.group.rotation.z = 0;
     if (!pz || pz.mode === 'none') return;
     const want = pz.mode === 'pull' ? 'in' : 'out'; let d = null, bd = 1e9;
     for (const c of this.doorsNow) if (c.q === g.portal.act && c.kind === want) { const dd = Math.abs(c.x - relX); if (dd < bd) { bd = dd; d = c; } }
@@ -318,7 +318,7 @@ class Renderer3D {
     // comes out of the exit door the same way in reverse: the turn dies away as it settles), shrinking as it goes
     const e = pz.e, pull = pz.mode === 'pull', m = pull ? e : 1 - e, ang = m * m * m * 2 * Math.PI * (pull ? 1 : -1), co = Math.cos(ang), si = Math.sin(ang), dx = relX - d.x, dy = ry - d.y, k = pull ? 1 - e : e;
     R.group.position.set(d.x + (dx * co - dy * si) * k, d.y + (dx * si + dy * co) * k, pull ? d.z * e : d.z * (1 - e));
-    const s = pull ? Math.pow(1 - e, 1.2) : Math.pow(e, 0.8); R.group.scale.setScalar(Math.max(0.001, s)); R.group.rotation.z = (pull ? 1 : -1) * m * m * m * 4 * Math.PI;
+    const s = pull ? Math.pow(1 - e, 1.2) : Math.pow(e, 0.8); R.group.scale.setScalar(Math.max(0.001, s) * (R.baseScale || 1)); R.group.rotation.z = (pull ? 1 : -1) * m * m * m * 4 * Math.PI;
     R.group.visible = s > 0.02; sh.visible = R.group.visible && s > 0.85;
   }
 
@@ -365,7 +365,7 @@ class Renderer3D {
     { const tp = w.tubeFork(g.p.z); if (tp) this.applyAtmosphere('coastAqua', World.seaK(w.seaDepth(g.p.z)), tp.fork.tube.pre); else if (this.canyonK(g) > 0) this.applyAtmosphere('canyon', this.canyonK(g)); else if (this.artK(g) > 0) this.applyAtmosphere('artcity', this.artK(g)); else this.applyAtmosphere(g.bgTo, g.bgT); }       // in the tunnel under the sea the look follows the DEPTH: from the coast's own light to the deep, and back (never a cut)
     { const d = g.detour; let k = 0;                                                                                              // THE CENTRAL DISTRICT's round quarters stand up to 420 m from the avenue: there the fog and the camera reach further (eased in and out, never a cut)
       if (d && (d.glass === 3 || d.dist) && typeof NEON_CORNER !== 'undefined' && NEON_CORNER.DN) { const C = NEON_CORNER, zD = d.dist ? d.zS : d.z0 + (C.STREET + C.TUNNEL + C.ART + C.CANYON + C.DOWN) * C.SLOT, s = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }; k = s((g.p.z - zD + 600) / 1500) * s((d.z1 - g.p.z) / 1500); }
-      if (k > 0) { this.scene.fog.near += 30 * k; this.scene.fog.far += 260 * k; }
+      this.scene.fog.near = this.fogNear0 + 30 * k; this.scene.fog.far = this.fogFar0 + 260 * k;      // (from the stored base: applyAtmosphere skips unchanged looks)
       const far = 400 + 340 * k; if (Math.abs(this.camera.far - far) > 0.5) { this.camera.far = far; this.camera.updateProjectionMatrix(); } }
     // the music's beat (g.sfx.beat(): pulse 1 on each kick, decaying), scaled by how loud the track is at that moment, drives the animation: the sun-side light, the glowing
     // neon parts (one shared material), the PLAY button, the avatar. Stronger in the neon quarter. Without sound (the pulse is a clock at the same tempo) it still moves.
@@ -501,6 +501,7 @@ class Renderer3D {
     }
     for (const id in this.layouts) { const m = this.layouts[id]; if (m.size > 30) for (const k of m.keys()) if (k < i0 - 4) m.delete(k); }
     if (this.saucers) this.saucers.update(this.padsNow, dt, g.time);
+    if (typeof NEON_CORNER !== 'undefined' && NEON_CORNER.SPIRAL && NEON_CORNER.SPIRAL.tick) NEON_CORNER.SPIRAL.tick(g.time);   // the spiral tube's wall turns with the game clock
 
     // ---- items: coins and hazards on whichever road they belong to; signposts and the fork marker
     this.items.begin(); const killer = g.state === 'over' && g.killer && g.killer.kind === 'crate' && !g.killer.street ? g.killer : null; this.kill = null;
@@ -565,9 +566,10 @@ class Renderer3D {
     }
     { const sh = this.runner.shadow, k = Math.max(0.25, 1 - p.jy * U.Y / 3.5); sh.position.set(relX, 0.04 + lift, 0); sh.scale.set(0.5 * k, 1, 0.42 * k); sh.material.opacity = 0.3 * k; sh.visible = this.runner.group.visible; }   // contact shadow, fading as the runner leaves the ground
     this.journey(g, relX, p.jy * U.Y + lift);
-    if (absAt) { const gp = this.runner.group, sh = this.runner.shadow; gp.position.set(absAt.x, absAt.y, absAt.z); gp.scale.setScalar(absAt.s); gp.visible = absAt.vis; sh.position.x = absAt.x; sh.position.z = absAt.z; sh.scale.multiplyScalar(absAt.s); sh.visible = absAt.vis; }      // the runner goes down the hole, its shadow with it
+    if (absAt) { const gp = this.runner.group, sh = this.runner.shadow; gp.position.set(absAt.x, absAt.y, absAt.z); gp.scale.setScalar(absAt.s * (this.runner.baseScale || 1)); gp.visible = absAt.vis; sh.position.x = absAt.x; sh.position.z = absAt.z; sh.scale.multiplyScalar(absAt.s); sh.visible = absAt.vis; }      // the runner goes down the hole, its shadow with it
     this.perk.update(g, rz, Lref, relX, this.runner.group.position.y);
-    if (Math.abs(this.camera.fov - this.perk.fov) > 0.02 && !(this.xr && this.xr.presenting)) { this.camera.fov = this.perk.fov; this.camera.updateProjectionMatrix(); }       // the dash opens the view a few degrees
+    const fov = (this.baseFov || 62) + (this.perk.fov - 62);
+    if (Math.abs(this.camera.fov - fov) > 0.02 && !(this.xr && this.xr.presenting)) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }       // the dash opens the view a few degrees
     const ms = 1 - Math.exp(-3.5 * dt);
     this.menu += ((g.state === 'title' ? 1 : 0) - this.menu) * ms;
     const mm = this.menu * this.menu * (3 - 2 * this.menu);

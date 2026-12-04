@@ -25,6 +25,15 @@ const ArtCity = {
     g.setAttribute('uv', new THREE.Float32BufferAttribute([c.u0, c.v0, c.u0 + du * uRep, c.v0, c.u0 + du * uRep, c.v0 + dv * vRep, c.u0, c.v0 + dv * vRep], 2));
     g.setIndex([0, 1, 2, 0, 2, 3]); return g;
   },
+  // the same picture repeated uRep x vRep times (the atlas has no wrap: a cell can only be sampled once per quad, so it is cut into picture-sized quads, the last one partial)
+  tiled(cell, A, B, C, D, uRep = 1, vRep = 1) {
+    const out = [], nu = Math.ceil(uRep - 1e-6), nv = Math.ceil(vRep - 1e-6), P = (s, t) => [0, 1, 2].map(m => A[m] + (B[m] - A[m]) * s + (D[m] - A[m]) * t);
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const s0 = i / uRep, s1 = Math.min((i + 1) / uRep, 1), t0 = j / vRep, t1 = Math.min((j + 1) / vRep, 1);
+      out.push(ArtCity.quad(cell, P(s0, t0), P(s1, t0), P(s1, t1), P(s0, t1), (s1 - s0) * uRep, (t1 - t0) * vRep));
+    }
+    return out;
+  },
   merge(list) {
     const pos = [], uv = [], idx = []; let base = 0;
     for (const g of list) { const p = g.attributes.position.array, u = g.attributes.uv.array; for (const v of p) pos.push(v); for (const v of u) uv.push(v); for (const v of g.index.array) idx.push(v + base); base += p.length / 3; }
@@ -44,9 +53,9 @@ const ArtCity = {
     const c = ART_ASSETS[cell], ph = F / c.ar, rep = H / ph, z0 = -F / 2, z1 = F / 2;
     const parts = [Kit.box(D, H, F, D / 2 + 0.02, 0, 0, A.dark)];
     if (rim) parts.push(Kit.box(0.12, 0.12, F + 0.1, -0.04, H, 0, rim, { glow: true }), Kit.box(0.12, H, 0.12, -0.04, 0, z0, rim, { glow: true }), Kit.box(0.12, H, 0.12, -0.04, 0, z1, rim, { glow: true }));
-    const fa = ArtCity.quad(cell, [-0.03, 0, z1], [-0.03, 0, z0], [-0.03, H, z0], [-0.03, H, z1], 1, rep);                // the facade, facing the road (-X)
-    const fw = D / c.ar, fr = ArtCity.quad(cell, [0, 0, z1 + 0.03], [D, 0, z1 + 0.03], [D, H, z1 + 0.03], [0, H, z1 + 0.03], 1, H / (D / c.ar) * (D / F) * (F / D));   // the face toward the runner (+Z)
-    return art(parts, [fa, fr]);
+    const fa = ArtCity.tiled(cell, [-0.03, 0, z1], [-0.03, 0, z0], [-0.03, H, z0], [-0.03, H, z1], 1, rep);                // the facade, facing the road (-X)
+    const fw = D / c.ar, fr = ArtCity.tiled(cell, [0, 0, z1 + 0.03], [D, 0, z1 + 0.03], [D, H, z1 + 0.03], [0, H, z1 + 0.03], 1, H / (D / c.ar) * (D / F) * (F / D));   // the face toward the runner (+Z)
+    return art(parts, fa.concat(fr));
   };
   // the wavy striped tower and the prism (slim, lit edges)
   const slim = (cell, F, H, col) => () => { const c = ART_ASSETS[cell], w = F, h = H;
@@ -56,7 +65,7 @@ const ArtCity = {
   const props = {
     // the rail along the road's edge (blue-violet, a lit strip on top) and the painted floor beside it, out to the walls
     artRail: () => Kit.merge([Kit.box(0.25, 0.75, 12.3, 0, 0, 0, A.rail), Kit.box(0.27, 0.08, 12.3, 0, 0.75, 0, A.railGlow, { glow: true }), Kit.box(0.27, 0.1, 12.3, 0, 0.2, 0, A.white)]),
-    artFloor: () => art([], [ArtCity.quad('floor', [0.3, 0.02, 6.15], [0.3, 0.02, -6.15], [26, 0.02, -6.15], [26, 0.02, 6.15], 2.2, 1)].map(g => { const uv = g.attributes.uv.array; return g; })),
+    artFloor: () => art([], ArtCity.tiled('floor', [0.3, 0.02, 6.15], [0.3, 0.02, -6.15], [26, 0.02, -6.15], [26, 0.02, 6.15], 2.2, 1)),
     // the collage skyline: the towers of the four views as a stage flat behind the blocks
     artSkyline: () => art([], [ArtCity.quad('collage', [0, 0, 18], [0, 0, -18], [0, 36 / ART_ASSETS.collage.ar, -18], [0, 36 / ART_ASSETS.collage.ar, 18])]),
     // the blocks and towers

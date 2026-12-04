@@ -15,9 +15,15 @@
   #screen { position: relative; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; background: transparent; }
   /* the touch buttons are drawn smooth, on their own canvas at the device's resolution, over the pixel overlay (clicks pass through it) */
   #touch { position: fixed; left: 0; top: 0; pointer-events: none; image-rendering: auto; background: transparent; touch-action: none; }
+  /* shown until main3d.js has built the game (the scripts are large and load in order); a CSS-only spinner, no JS needed */
+  #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 5; color: #5a3320; font: 600 15px/1.3 system-ui, sans-serif; text-align: center; padding: 0 16px; pointer-events: none; }
+  #boot i { width: 34px; height: 34px; border: 4px solid rgba(90,51,32,.25); border-top-color: #5a3320; border-radius: 50%; animation: bootspin .9s linear infinite; }
+  #boot a { color: #5a3320; pointer-events: auto; }
+  @keyframes bootspin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
+<div id="boot"><i></i><span>Loading Wayfarer…</span></div>
 <canvas id="gl"></canvas>
 <canvas id="screen" width="320" height="180"></canvas>
 <canvas id="touch" width="640" height="360"></canvas>
@@ -56,5 +62,14 @@
 <script src="src3d/xr_input.js"></script><script src="src3d/xr_hud.js"></script><script src="src3d/xr_comfort.js"></script><script src="src3d/xr3d.js"></script>
 <script src="src3d/music_beats.js"></script><script src="src3d/music_beats_coast.js"></script><script src="src3d/music_beats_race.js"></script><script src="src3d/music_beats_kart.js"></script>
 <script src="src3d/main3d.js"></script>
+<script>
+  // main3d.js builds the game synchronously: if window.__wf is missing the constructor threw (no WebGL) - say so and offer the 2D version
+  (function () {
+    var b = document.getElementById('boot');
+    if (!b) return;
+    if (window.__wf) { b.remove(); return; }
+    b.innerHTML = '<span>3D is not available here (WebGL could not start).</span><a href="2d.html">Play the 2D version</a>';
+  })();
+</script>
 </body>
 </html>
